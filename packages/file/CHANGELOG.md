@@ -1,5 +1,14 @@
 # @ts-pf/file
 
+## 1.1.1
+
+### Patch Changes
+
+- [#80](https://github.com/crobinson42/ts-pf/pull/80) [`c12874f`](https://github.com/crobinson42/ts-pf/commit/c12874f2914ac435ca0decc60e0a9999f61f4332) Thanks [@crobinson42](https://github.com/crobinson42)! - Docs: `MultipartCodec` reads the whole body during decode, before the context function runs, and checks `maxFiles` / `maxFileSize` after that read. The `@ts-pf/file` README and skill now say how to limit that: cap the total with `RequestLimitPlugin` (sized for uploads, or a separate handler), check credentials in a `HandlerPlugin.onRequest` before decode (throw a `PFError` with `status: 401`, after `CORSPlugin`, scoped to uploads), or upload large files to storage directly. The `@ts-pf/server-http` skill separates per-file caps (codec options) from the total body cap (`RequestLimitPlugin`) and notes that the context function runs after decode.
+- Updated dependencies []:
+  - @ts-pf/http@1.1.1
+  - @ts-pf/protocol@1.1.1
+
 ## 1.1.0
 
 ### Patch Changes
