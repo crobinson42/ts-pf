@@ -27,7 +27,7 @@ export const contract = router({
 })
 ```
 
-Put the same codec on both ends. Size caps are codec options, not a `HandlerPlugin`:
+Put the same codec on both ends. Per-file caps (`maxFiles`, `maxFileSize`) are codec options; cap the total body with `RequestLimitPlugin` (below):
 
 ```ts
 // server.ts
@@ -62,6 +62,12 @@ const client = createClient<typeof contract>(
 const image = new File(['…'], 'me.png', { type: 'image/png' })
 await client.avatar.upload({ userId: 'u1', image }) // sent as multipart/form-data
 ```
+
+`MultipartCodec` reads the whole body (`request.formData()`) while decoding, and checks `maxFiles` / `maxFileSize` on the parsed parts. The defaults (32 files of 10 MiB) allow about 320 MiB per request. `FetchHandler` decodes before it runs your context function, so a caller with no credentials can still make the server read a body. To limit that:
+
+- Cap the total with `RequestLimitPlugin({ maxBodySize })`, checked against `Content-Length` and while reading. It also applies to JSON calls on the same handler, so set it to at least `maxFiles × maxFileSize` plus the envelope, or serve uploads from their own `FetchHandler` and prefix with a larger limit.
+- Check credentials from headers in a `HandlerPlugin.onRequest`, which runs before decode. Throw `new PFError({ code: 'UNAUTHORIZED', status: 401 })` (a code that is not a protocol code needs its `status`, or it is a 400; a plain `Error` is a 500). It runs for every request under the prefix: list it after `CORSPlugin` so preflights are answered first, and limit it to `multipart/form-data` requests or the upload paths so public procedures still work.
+- For large files, upload to storage directly (a presigned URL from a procedure) or serve a plain route that streams the body.
 
 `MultipartCodec` wraps `JsonCodec` (override with `{ inner }`). Wire details: [`PROTOCOL.md`](https://github.com/crobinson42/ts-pf/blob/main/packages/protocol/PROTOCOL.md) (Binary attachments). Serving `handler`: [root README](https://github.com/crobinson42/ts-pf#serving-fetchhandler).
 
