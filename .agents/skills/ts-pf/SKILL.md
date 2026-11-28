@@ -351,7 +351,7 @@ Runtime `validateSchema`: user `registerSchemaAdapter` (first `accept` match) â†
 | Want | Do |
 |---|---|
 | Another validator | `registerSchemaAdapter` or `packages/contract/src/adapters/<vendor>.ts` |
-| CORS / headers / request limits | `CORSPlugin` / `RequestHeadersPlugin` / `ResponseHeadersPlugin` / `RequestLimitPlugin` on `FetchHandler`. New plugin = new file implementing `HandlerPlugin` in `@ts-pf/server-http`; one that rewraps the request keeps a test with a non-undici `instanceof Request` object (see `request-limit-plugin.test.ts`). File size limits are `MultipartCodec` options, not a plugin. Do not add `order`/`before`/`after`. |
+| CORS / headers / request limits | `CORSPlugin` / `RequestHeadersPlugin` / `ResponseHeadersPlugin` / `RequestLimitPlugin` on `FetchHandler`. New plugin = new file implementing `HandlerPlugin` in `@ts-pf/server-http`; one that rewraps the request keeps a test with a non-undici `instanceof Request` object (see `request-limit-plugin.test.ts`). Per-file limits (`maxFiles` / `maxFileSize`) are `MultipartCodec` options; the total body cap is `RequestLimitPlugin`. Do not add `order`/`before`/`after`. |
 | Extra HTTP body encodings | new `RpcCodec` (or wrap `JsonCodec`) in/near `@ts-pf/http`. Encode is `{ contentType, body }`, not a raw string. Set `streams` (`true` / `false`). |
 | File/Blob | `@ts-pf/file` `MultipartCodec` on `FetchHandler` / `FetchLink` `{ codec }`. |
 | AsyncIterable streams | `@ts-pf/stream` `StreamCodec` + `stream()` on `.input()` / `.output()`. Root only. JSONL envelopes. Nested streams and File/Blob in items are `BAD_REQUEST`. |
