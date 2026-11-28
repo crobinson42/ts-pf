@@ -1,5 +1,12 @@
 # @ts-pf/http
 
+## 1.1.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/protocol@1.1.1
+
 ## 1.1.0
 
 ### Patch Changes

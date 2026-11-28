@@ -1,5 +1,14 @@
 # @ts-pf/message-client
 
+## 1.1.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/client@1.1.1
+  - @ts-pf/message@1.1.1
+  - @ts-pf/protocol@1.1.1
+
 ## 1.1.0
 
 ### Patch Changes
