@@ -1,5 +1,14 @@
 # @ts-pf/mvc-kit
 
+## 1.1.2
+
+### Patch Changes
+
+- [#82](https://github.com/crobinson42/ts-pf/pull/82) [`6bbe1bf`](https://github.com/crobinson42/ts-pf/commit/6bbe1bf73eec2ee19d45b9a448d5f89558320053) Thanks [@crobinson42](https://github.com/crobinson42)! - Docs: show how to keep a declared error's typed `data` in a ViewModel. Call through `asResult` (`@ts-pf/client`), store the data in state, and rethrow so the task still fails. The README and skill also say where that `data` is validated: on the server, when the procedure's handler or middleware throws a declared code. It is not validated on the client, or when a `PFError` is thrown outside the procedure (a server call interceptor, `HandlerPlugin.onRequest` / `onContext`, the context function).
+- Updated dependencies []:
+  - @ts-pf/contract@1.1.2
+  - @ts-pf/protocol@1.1.2
+
 ## 1.1.1
 
 ### Patch Changes
