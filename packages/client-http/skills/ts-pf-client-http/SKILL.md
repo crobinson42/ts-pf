@@ -33,7 +33,7 @@ const client = createClient<typeof contract>(
 
 Fetch interceptors see raw `Request` / `Response` / fetch throws, not mapped `PFError`. Retry, cache, and dedupe belong on `createClient`.
 
-Replace a request with `next(new Request(request, { … }))`, built from the one you were given, which keeps its `signal`. Not a bare `request.clone()`: in Node it can lose the caller's abort after a GC (`new Request(request.clone(), { signal: request.signal })` if you need a copy). A custom `fetch` passes its request straight to `fetch(request, init)`, never wrapped in another `Request`.
+Replace a request with `next(new Request(request, { … }))`, built from the one you were given, which keeps its `signal`. `headers` in that init replaces every header: start from `new Headers(request.headers)` (stream input and file uploads fail without the original `content-type`). `new Request(request, …)` uses up the body of `request` unless you pass a new `body`: to call `next()` more than once, build each attempt with `new Request(request.clone(), { signal: request.signal })`. Never a bare `request.clone()`: in Node it can lose the caller's abort after a GC. A custom `fetch` passes its request straight to `fetch(request, init)`, never wrapped in another `Request`.
 
 ## Errors
 
