@@ -24,7 +24,7 @@ const client = createClient<typeof contract>(
 )
 ```
 
-To replace the request, pass `next()` a `new Request(request, { … })` built from the one you were given, which keeps its `signal`. Don't pass a bare `request.clone()`: in Node it can lose the caller's abort after a garbage collection. Use `new Request(request.clone(), { signal: request.signal })` if you need a copy. A custom `fetch` should pass its request straight to `fetch(request, init)`, not wrap it in another `Request`.
+To replace the request, pass `next()` a `new Request(request, { … })` built from the one you were given, which keeps its `signal`. `headers` in that init replaces every header, so start from `new Headers(request.headers)`: without the original `content-type`, stream input and file uploads fail. `new Request(request, …)` also uses up the body of `request` unless you pass a new `body`. To call `next()` more than once, build each attempt with `new Request(request.clone(), { signal: request.signal })`, and don't pass a bare `request.clone()`: in Node it can lose the caller's abort after a garbage collection. A custom `fetch` should pass its request straight to `fetch(request, init)`, not wrap it in another `Request`.
 
 `FetchLink` sends `x-ts-pf-protocol: 1`. A response whose `x-ts-pf-protocol` is present and not `1` is not decoded; the call rejects with `INTERNAL`, the HTTP status, and message `Unsupported protocol version (x-ts-pf-protocol: <value>)` — not a local failure, so `RetryPlugin` does not retry it by default. A response without the header that fails to decode is `INTERNAL` with the HTTP status (`Non-RPC response (HTTP …)`).
 
