@@ -1,5 +1,15 @@
 # @ts-pf/stream
 
+## 1.1.4
+
+### Patch Changes
+
+- [#88](https://github.com/crobinson42/ts-pf/pull/88) [`888ef3c`](https://github.com/crobinson42/ts-pf/commit/888ef3ce36a130b002ddcd365d2f620159f6abc2) Thanks [@crobinson42](https://github.com/crobinson42)! - Leaving a `for await` over a `StreamCodec` output stream early (`break`, or a throw in the loop) now cancels the response body, so the server is told to stop. Before, only `SseCodec` did. With `SseCodec`, leaving the loop early no longer hangs when a `FetchInterceptor` has cloned the response.
+- Updated dependencies []:
+  - @ts-pf/contract@1.1.4
+  - @ts-pf/http@1.1.4
+  - @ts-pf/protocol@1.1.4
+
 ## 1.1.3
 
 ### Patch Changes
