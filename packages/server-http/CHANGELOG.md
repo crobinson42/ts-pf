@@ -1,5 +1,24 @@
 # @ts-pf/server-http
 
+## 1.1.3
+
+### Patch Changes
+
+- [#86](https://github.com/crobinson42/ts-pf/pull/86) [`ebf4c0e`](https://github.com/crobinson42/ts-pf/commit/ebf4c0efe320890323d4a683205a765ed37f9edf) Thanks [@crobinson42](https://github.com/crobinson42)! - Docs: more on replacing a request. In a `FetchInterceptor`, `headers` in a `new Request(request, { headers })` replaces every header, and `new Request(request)` uses up the original body. The `@ts-pf/server-http` README now has the skill's advice for a `HandlerPlugin` that returns a new request. No code change.
+
+- [#84](https://github.com/crobinson42/ts-pf/pull/84) [`9e2a417`](https://github.com/crobinson42/ts-pf/commit/9e2a41759fd1b4bd4090f76e496ce2a0de38530b) Thanks [@crobinson42](https://github.com/crobinson42)! - Fix aborts lost after a garbage collection in Node, which drops the link between a `Request` and the signal it follows once that `Request` is collected.
+  
+  - `FetchHandler`: a client disconnect that aborts the request now still aborts a streaming handler's `signal`. Before, it could be lost after a GC if a plugin replaced the request (such as `RequestLimitPlugin`, or your own plugin returning a `new Request(...)`), or if the host did not keep the request it passed to `handle()`.
+  - `FetchLink`: aborting a call's `signal` now still ends a stream or a multipart download, including when a `FetchInterceptor` passes `next()` a `new Request(request)`. An abort while a JSON body is being read can still be lost.
+  
+  Not covered: a bare `request.clone()`, or a request made inside a custom `fetch`. The `@ts-pf/client-http` README and skill and the `@ts-pf/server-http` skill say how to replace a request safely.
+  
+  The `@ts-pf/stream` docs now say that cancelling only the response body calls the stream's `return()` without aborting `signal`. No API change.
+- Updated dependencies []:
+  - @ts-pf/http@1.1.3
+  - @ts-pf/protocol@1.1.3
+  - @ts-pf/server@1.1.3
+
 ## 1.1.2
 
 ### Patch Changes
