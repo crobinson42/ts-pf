@@ -15,6 +15,7 @@ import {
   type RpcResponse,
   toWireError,
 } from '@ts-pf/protocol'
+import { cancelBody } from './cancel-body.js'
 import { isItemStream } from './item-stream.js'
 import {
   badRequest,
@@ -157,18 +158,22 @@ export class StreamCodec implements RpcCodec {
   private async *readOutputLines(
     stream: ReadableStream<Uint8Array>,
   ): AsyncIterable<unknown> {
-    for await (const line of readJsonlLines(stream)) {
-      const decoded = await this.inner.decodeResponse(jsonBodySource(line))
-      if (!decoded.ok) {
-        throw new PFError({
-          code: decoded.error.code,
-          message: decoded.error.message,
-          ...(decoded.error.data !== undefined
-            ? { data: decoded.error.data }
-            : {}),
-        })
+    try {
+      for await (const line of readJsonlLines(stream)) {
+        const decoded = await this.inner.decodeResponse(jsonBodySource(line))
+        if (!decoded.ok) {
+          throw new PFError({
+            code: decoded.error.code,
+            message: decoded.error.message,
+            ...(decoded.error.data !== undefined
+              ? { data: decoded.error.data }
+              : {}),
+          })
+        }
+        yield decoded.output
       }
-      yield decoded.output
+    } finally {
+      cancelBody(stream)
     }
   }
 }

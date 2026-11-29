@@ -117,6 +117,7 @@ packages/stream/src/
   codec.ts            JSONL wrap of an EnvelopeTextCodec, default JsonCodec (`streams: true`; in-band failure lines via toWireError → PFError without status; content-type / body-source helpers from http)
   schema.ts           stream() Standard Schema (`'~pfStream'` brand; item checks in a hand-written iterator, not an async generator, so return() before the first next() still reaches the source)
   jsonl.ts            JSONL read/write (internal; the producer's return() runs once on cancel or an unwritable item, rejection dropped)
+  cancel-body.ts      cancelBody — both codecs' output readers cancel the response body on exit, after releasing the lock, not awaited (internal; request bodies are never cancelled)
   item-stream.ts      isItemStream = protocol isAsyncIterable minus ReadableStream (bytes, not items; internal, not exported — sse-codec imports it; message-server and message-client inline the same 3 lines)
   sse-codec.ts        SseCodec (merged from @ts-pf/sse at 1.0): SSE output wrap of StreamCodec (`streams: true` — JSONL input through StreamCodec; event: error via toWireError → PFError without status; isItemStream from item-stream.ts; inner is an EnvelopeTextCodec; mimeType / jsonBodySource from http)
 packages/docs/src/
