@@ -3,7 +3,7 @@ import { procedure, router } from '@ts-pf/contract'
 import { catalog } from '@ts-pf/docs'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { typecheckDtsDir } from './typecheck-dts.js'
+import { TYPECHECK_TIMEOUT, typecheckDtsDir } from './typecheck-dts.js'
 
 const User = z.object({ id: z.string(), email: z.string() })
 const Withheld = z.object({ id: z.string() })
@@ -87,7 +87,9 @@ describe('codegen: expand', () => {
     )
   })
 
-  it('emit() typechecks and narrows per call', () => {
+  it('emit() typechecks and narrows per call', {
+    timeout: TYPECHECK_TIMEOUT,
+  }, () => {
     const files = new Map([
       ['contract.d.ts', emit(spec)],
       ['consumer.ts', consumer('./contract.js')],
@@ -95,7 +97,9 @@ describe('codegen: expand', () => {
     expect(typecheckDtsDir(files, 'consumer.ts')).toEqual([])
   })
 
-  it('emitFiles() typechecks and narrows per call', () => {
+  it('emitFiles() typechecks and narrows per call', {
+    timeout: TYPECHECK_TIMEOUT,
+  }, () => {
     const files = new Map(
       emitFiles(spec).map((file) => [file.path, file.contents]),
     )

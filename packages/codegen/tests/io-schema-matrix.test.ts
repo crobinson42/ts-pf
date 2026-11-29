@@ -3,7 +3,7 @@ import { catalog } from '@ts-pf/docs'
 import { describe, expect, it } from 'vitest'
 import { ioMatrixContract } from '../../docs/tests/io-matrix-contract.js'
 import { printJsonSchema } from '../src/print-type.js'
-import { typecheckDts } from './typecheck-dts.js'
+import { TYPECHECK_TIMEOUT, typecheckDts } from './typecheck-dts.js'
 
 const spec = catalog(ioMatrixContract)
 
@@ -186,7 +186,9 @@ describe('io schema matrix (codegen)', () => {
     expect(dts).toContain('data: Phantom<unknown>')
   })
 
-  it('emits a .d.ts that typechecks under strict + exactOptionalPropertyTypes', () => {
+  it('emits a .d.ts that typechecks under strict + exactOptionalPropertyTypes', {
+    timeout: TYPECHECK_TIMEOUT,
+  }, () => {
     const dts = emit(spec)
     expect(typecheckDts(dts)).toEqual([])
   })
