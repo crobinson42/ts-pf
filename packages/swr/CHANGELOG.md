@@ -1,5 +1,12 @@
 # @ts-pf/swr
 
+## 1.1.3
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/contract@1.1.3
+
 ## 1.1.2
 
 ### Patch Changes
