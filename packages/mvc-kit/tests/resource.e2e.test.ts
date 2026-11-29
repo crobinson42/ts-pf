@@ -1,9 +1,10 @@
+import { asResult } from '@ts-pf/client'
 import type { ContractClient } from '@ts-pf/contract'
 import { procedure, router } from '@ts-pf/contract'
 import { PFError } from '@ts-pf/protocol'
 import { createImplementer, createLocalClient } from '@ts-pf/server'
-import { Resource } from 'mvc-kit'
-import { describe, expect, it, vi } from 'vitest'
+import { Resource, ViewModel } from 'mvc-kit'
+import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { z } from 'zod'
 import { bindClient } from '../src/bind-client.js'
 import { issuesToFieldErrors } from '../src/issues-to-field-errors.js'
@@ -76,6 +77,46 @@ class PlanetsResource extends Resource<Planet> {
     this.add(await this.rpc.planet.create({ name }))
   }
 }
+
+class FindPlanetViewModel extends ViewModel<{ missingId: number | null }> {
+  private rpc: ContractClient<typeof contract>
+
+  constructor(client: ContractClient<typeof contract>) {
+    super({ missingId: null })
+    this.rpc = bindClient(client, this)
+  }
+
+  async submit(id: number) {
+    this.set({ missingId: null })
+    const result = await asResult(this.rpc.planet.find({ id }))
+    if (!result.ok) {
+      if (result.error.code === 'NOT_FOUND') {
+        expectTypeOf(result.error.data).toEqualTypeOf<{ id: number }>()
+        this.set({ missingId: result.error.data.id })
+      }
+      throw result.error
+    }
+    return result.data
+  }
+}
+
+describe('bindClient + ViewModel', () => {
+  it('keeps declared error data from asResult and still fails the task', async () => {
+    const vm = new FindPlanetViewModel(createLocalClient(app, { context: {} }))
+    vm.init()
+    await expect(vm.submit(999)).rejects.toBeInstanceOf(PFError)
+    expect(vm.state.missingId).toBe(999)
+    expect(vm.async.submit.errorCode).toBe('NOT_FOUND')
+
+    await expect(vm.submit(1)).resolves.toEqual({ id: 1, name: 'Earth' })
+    expect(vm.state.missingId).toBeNull()
+    expect(vm.async.submit.errorCode).toBeNull()
+
+    await expect(vm.submit('x' as never)).rejects.toBeInstanceOf(PFError)
+    expect(vm.state.missingId).toBeNull()
+    expect(vm.async.submit.errorCode).toBe('VALIDATION')
+  })
+})
 
 describe('bindClient + Resource', () => {
   it('loads a list through a Resource', async () => {
