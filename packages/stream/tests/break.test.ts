@@ -75,7 +75,7 @@ describe.each([
     expect(returned).toHaveBeenCalledTimes(1)
   })
 
-  // Cancelling one copy of a cloned body settles only when both are cancelled.
+  // One copy's `cancel()` waits until the other is cancelled or the stream ends.
   it('does not hang on break when an interceptor cloned the response', async () => {
     let copy: Response | undefined
     const { client, returned } = setup(createCodec(), [

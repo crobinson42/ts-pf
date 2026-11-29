@@ -25,7 +25,7 @@ Use the same codec on the handler and the link. A `stream()` procedure on the de
 
 Put cleanup on the handler's `signal`, not in a generator's `finally`: a cancel calls the stream's `return()`, and an async generator that was never pulled completes on `return()` without running its body, so its `finally` never runs, and a generator waiting on an `await` between yields does not see `return()` until its next `yield`. Over HTTP the handler's `signal` is `request.signal`, which fires on disconnect when your host aborts it. A host that only cancels the response body calls `return()` without aborting `signal`, so if your host does that, return a hand-written iterator whose `return()` does the same cleanup; guard it so it runs once.
 
-On the client, leaving the `for await` early (`break`, or a throw in the loop) cancels the response body, which ends the request. A loop that is waiting for the next item can't `break`, so to stop it from outside, or to drop a stream you never read, abort the call's `signal`. If a `FetchInterceptor` clones the response, read or cancel the clone too: the server's stream stays open until both copies are done.
+On the client, leaving the `for await` early (`break`, or a throw in the loop) cancels the response body, which ends the request. A loop that is waiting for the next item can't `break`, so to stop it from outside, or to drop a stream you never read, abort the call's `signal`. With an in-process `fetch` that calls `FetchHandler`, the abort only reaches the handler's `signal`, so the handler has to react to it. If a `FetchInterceptor` clones the response, read or cancel the clone too: the server's stream stays open until both copies are done.
 
 ## Server-sent events
 

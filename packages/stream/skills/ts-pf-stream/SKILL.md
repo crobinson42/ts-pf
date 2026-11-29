@@ -55,6 +55,8 @@ const tokens = await client.chat({ prompt }, { signal: ac.signal })
 // elsewhere: ac.abort()
 ```
 
+With an in-process `fetch` that calls `FetchHandler`, the abort only reaches the handler's `signal`, so the handler has to react to it.
+
 If a `FetchInterceptor` clones the response, read or cancel the clone too: the server's stream stays open until both copies are done.
 
 ### Server-sent events
