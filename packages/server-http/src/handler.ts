@@ -25,6 +25,7 @@ import {
   runProcedure,
 } from '@ts-pf/server'
 import type { HandlerPlugin } from './plugins.js'
+import { keepRequestAlive } from './request-lifetime.js'
 import {
   closeUnsentStream,
   isStreamProcedure,
@@ -162,7 +163,10 @@ export class FetchHandler<TCtx = unknown> {
       }
       // 4–5. call-interceptor onion around runProcedure, then encode
       const output = await this.run(procedure, decoded.input, state)
-      return await this.respond(state, await this.successResponse(output))
+      return await this.respond(
+        state,
+        await this.successResponse(output, state.request),
+      )
     } catch (error) {
       // 6. HandlerPlugin.onError, then onError or the default log, then encode the failure
       await this.reportError(error, state, path)
@@ -180,6 +184,7 @@ export class FetchHandler<TCtx = unknown> {
         return result
       }
       if (result instanceof Request) {
+        keepRequestAlive(result, state.request)
         state.request = result
       }
     }
@@ -235,10 +240,17 @@ export class FetchHandler<TCtx = unknown> {
    * Step 5. Unless the codec declares `streams: true`, a stream output it did
    * not encode as a `ReadableStream` (a codec that leaves `streams` unset, or
    * a contract that does not declare `stream()`) is closed and answered like
-   * the step-1 stream check, never as a 200 with a non-stream body.
+   * the step-1 stream check, never as a 200 with a non-stream body. A streamed
+   * body keeps the request alive, so its `signal` still fires mid-stream.
    */
-  private async successResponse(output: unknown): Promise<Response> {
+  private async successResponse(
+    output: unknown,
+    request: Request,
+  ): Promise<Response> {
     const encoded = await this.codec.encodeSuccess(output)
+    if (encoded.body instanceof ReadableStream) {
+      keepRequestAlive(encoded.body, request)
+    }
     if (
       !this.carriesStreams &&
       isAsyncIterable(output) &&

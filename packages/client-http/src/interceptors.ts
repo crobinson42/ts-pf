@@ -1,3 +1,5 @@
+import { keepRequestAlive } from './request-lifetime.js'
+
 export type FetchInterceptor = (ctx: {
   request: Request
   next: (request?: Request) => Promise<Response>
@@ -15,7 +17,11 @@ export async function runInterceptors(
     }
     return interceptor({
       request: current,
-      next: (nextRequest) => run(index + 1, nextRequest ?? current),
+      next: (nextRequest) => {
+        const following = nextRequest ?? current
+        keepRequestAlive(following, current)
+        return run(index + 1, following)
+      },
     })
   }
   return run(0, request)

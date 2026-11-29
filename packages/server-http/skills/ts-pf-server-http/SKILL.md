@@ -42,7 +42,7 @@ return result.response
 
 `RequestLimitPlugin` rewraps any request with a body (to count its bytes), so the context factory, plugin hooks, and `onError` see a plain `Request`; bodyless requests keep your host's object. Read host extras such as srvx's `request.ip` / `request.runtime` from the request your host passed, typed as srvx's `ServerRequest`: `context: (req) => ({ req, ip: request.ip })`.
 
-A custom `HandlerPlugin` that returns a new request builds it with `new Request(request.url, { method, headers, signal, body, duplex: 'half' })` (cast the init as `RequestInit & { duplex: 'half' }` under DOM types), not `new Request(request, init)`, which throws on srvx's Node request.
+A custom `HandlerPlugin` that returns a new request builds it with `new Request(request.url, { method, headers, signal, body, duplex: 'half' })` (cast the init as `RequestInit & { duplex: 'half' }` under DOM types), not `new Request(request, init)`, which throws on srvx's Node request. Always pass `signal: request.signal`. `FetchHandler` keeps each request you return, and the one it replaced, alive while a streamed response is; in Node, a collected request loses its abort. Don't return a bare `request.clone()` (Node can lose its abort anyway), and if a hook builds more than one request, build each from the original `request`: one you don't return is not kept.
 
 ## Errors
 

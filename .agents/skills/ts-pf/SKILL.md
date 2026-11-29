@@ -86,6 +86,7 @@ packages/server/src/
 packages/server-http/src/
   handler.ts          FetchHandler (TCtx inferred from app's context brand, ImplementedRouter<unknown, TCtx>; anti-buffering headers on ReadableStream bodies; httpStatus on errors; `interceptors` around runProcedure; `validation` forwarded into it; `onError` option / `FetchHandlerOnError` or default console.error for what protocol isUnexpectedError selects; stream check after lookup when `codec.streams === false`, safety net in successResponse)
   streams.ts          isStreamProcedure (reads the `'~pfStream'` key `stream()` sets, inline — no @ts-pf/stream import), streamCodecError (BAD_REQUEST `Stream procedure requires a streaming codec`), closeUnsentStream (return() once, rejection dropped)
+  request-lifetime.ts keepRequestAlive (private WeakMap: streamed body → final Request → each Request a plugin replaced; undici drops a collected Request's signal link)
   plugins.ts          HandlerPlugin
   cors-plugin.ts      CORSPlugin / CORSPluginOptions
   request-limit-plugin.ts RequestLimitPlugin / RequestLimitPluginOptions (content-length precheck; rewraps a body from request.url, never new Request(request, init))
@@ -105,7 +106,8 @@ packages/client/src/
   cache-plugin.ts     CachePlugin (ttl required; success only)
 packages/client-http/src/
   fetch-link.ts       FetchLink (binds fetch to globalThis; signal, duplex: 'half'; protocol-header rethrow; localFailure on network/abort)
-  interceptors.ts     raw fetch throws, not mapped PFError
+  interceptors.ts     raw fetch throws, not mapped PFError; next(replacement) links the replacement to the request it replaced
+  request-lifetime.ts keepRequestAlive (private copy of the server-http helper: response body → sent Request; only a ReadableStream body whose content type is not JSON)
 packages/file/src/
   index.ts            re-exports MultipartCodec only
   codec.ts            MultipartCodec (`streams: false`; wraps an EnvelopeTextCodec, default JsonCodec; mimeType / isJsonContentType / jsonBodySource from http)
