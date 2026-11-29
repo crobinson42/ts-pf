@@ -33,6 +33,8 @@ const client = createClient<typeof contract>(
 
 Fetch interceptors see raw `Request` / `Response` / fetch throws, not mapped `PFError`. Retry, cache, and dedupe belong on `createClient`.
 
+Replace a request with `next(new Request(request, { … }))`, built from the one you were given, which keeps its `signal`. Not a bare `request.clone()`: in Node it can lose the caller's abort after a GC (`new Request(request.clone(), { signal: request.signal })` if you need a copy). A custom `fetch` passes its request straight to `fetch(request, init)`, never wrapped in another `Request`.
+
 ## Errors
 
 On a unary failure the rejected `PFError.status` is the HTTP response status (declared `NOT_FOUND { status: 404 }` → `404`; declared code with no status → `400`). Failures after a stream has started (`StreamCodec` / `SseCodec`) have `status` `undefined`; network / abort failures are `localFailure` (`status: 0`, `local: true`). Switch on `code`.

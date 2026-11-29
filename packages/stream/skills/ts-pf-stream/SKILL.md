@@ -45,6 +45,8 @@ chat: impl.chat.handler(async function* ({ signal }) {
 })
 ```
 
+A host that only cancels the response body calls `return()` without aborting `signal`, so if your host does that, return a hand-written iterator whose `return()` does the same cleanup. Guard it so it runs once.
+
 ### Server-sent events
 
 `SseCodec` frames stream **output** as `text/event-stream`; input streams stay JSONL. Same `stream()` contracts, same rule: the same codec on handler and link.

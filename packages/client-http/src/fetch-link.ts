@@ -1,5 +1,6 @@
 import type { Link } from '@ts-pf/client'
 import {
+  isJsonContentType,
   JsonCodec,
   PROTOCOL_HEADER,
   type RpcBodySource,
@@ -15,6 +16,7 @@ import {
   type RpcResponse,
 } from '@ts-pf/protocol'
 import { type FetchInterceptor, runInterceptors } from './interceptors.js'
+import { keepRequestAlive } from './request-lifetime.js'
 
 export class FetchLink implements Link {
   private readonly url: string
@@ -81,7 +83,7 @@ export class FetchLink implements Link {
     let response: Response
     try {
       response = await runInterceptors(this.interceptors, request, (req) =>
-        this.fetchFn(req),
+        this.send(req),
       )
     } catch (error) {
       if (isPFError(error)) {
@@ -139,6 +141,21 @@ export class FetchLink implements Link {
       })
     }
     return decoded.output
+  }
+
+  /**
+   * A stream or download keeps the request alive, so an abort still ends it
+   * mid-read. Skipped for JSON bodies: the link is a measurable cost per call.
+   */
+  private async send(request: Request): Promise<Response> {
+    const response = await this.fetchFn(request)
+    if (
+      response.body instanceof ReadableStream &&
+      !isJsonContentType(response.headers.get('content-type'))
+    ) {
+      keepRequestAlive(response.body, request)
+    }
+    return response
   }
 }
 
