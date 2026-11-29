@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { catalogHash } from '../src/hash.js'
 import { fileStem } from '../src/names.js'
 import { planetCatalog } from './planet-catalog.js'
-import { typecheckDtsDir } from './typecheck-dts.js'
+import { TYPECHECK_TIMEOUT, typecheckDtsDir } from './typecheck-dts.js'
 
 function byPath(files: ReadonlyArray<{ path: string; contents: string }>) {
   return new Map(files.map((file) => [file.path, file.contents]))
@@ -255,7 +255,9 @@ export type PlanetFind = ContractProcedure<`)
     expect(emitFiles(spec)).toEqual(emitFiles(spec))
   })
 
-  it('typechecks as createClient<Contract> with NOT_FOUND narrowing', () => {
+  it('typechecks as createClient<Contract> with NOT_FOUND narrowing', {
+    timeout: TYPECHECK_TIMEOUT,
+  }, () => {
     const files = new Map(
       emitFiles(planetCatalog()).map((file) => [file.path, file.contents]),
     )

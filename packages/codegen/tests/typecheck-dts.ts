@@ -19,6 +19,12 @@ const options: ts.CompilerOptions = {
   types: [],
 }
 
+/**
+ * Vitest timeout for a test that calls these helpers: each call builds a whole
+ * TypeScript program, which can pass the 5 s default on a busy CI runner.
+ */
+export const TYPECHECK_TIMEOUT = 30_000
+
 export function typecheckDts(source: string): string[] {
   return typecheckFiles(new Map([[virtualFile, source]]), [virtualFile])
 }
