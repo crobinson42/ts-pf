@@ -50,7 +50,7 @@ Defaults worth knowing:
 
 - The default `message` is the **code string** (`'NOT_FOUND'`), not a sentence. Set `message` on the `ErrorDef` or pass a hand-built `PFError` when the text matters.
 - `status` is HTTP / OpenAPI metadata only. Omit it and `FetchHandler` sends 400; message transports never see it. A hand-built `new PFError({ code: 'ARCHIVED', cause })` for a declared code gets the declared `status` too (when it has none of its own) and keeps its `cause`; its `message` is not filled from the `ErrorDef`.
-- `data` is always validated against its schema when the error is thrown, regardless of `validation.output`. Data that fails the schema is a server bug and is sent as `INTERNAL` with no issues.
+- `data` is validated against its schema whenever the procedure's handler or middleware throws the error, regardless of `validation.output`. Data that fails the schema is a server bug and is sent as `INTERNAL` with no issues.
 - Do not redeclare `VALIDATION`, `INTERNAL`, `BAD_REQUEST`, `METHOD_NOT_ALLOWED`, or `PAYLOAD_TOO_LARGE`. They belong to the protocol. Reusing `NOT_FOUND` for a missing entity is fine.
 
 A `PFError` thrown directly (`throw new PFError({ code: 'UNAUTHORIZED' })`) also reaches the client at runtime, with its code as-is. It is not in the client's `ClientError` union, though, which is exactly the declared codes plus the protocol codes with no string catch-all: `result.error.code === 'UNAUTHORIZED'` fails to type-check. Declare the code on `.errors()` (on the procedure, or on every procedure a shared middleware guards) when the client needs to narrow on it.

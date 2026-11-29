@@ -93,6 +93,24 @@ if (!result.ok && result.error.code === 'VALIDATION') {
 }
 ```
 
+To show a declared error's `data`, read it with `asResult`, keep it in state, and rethrow. A task's `cause` is `unknown`, so the contract types are only available at the call. Here `apply` declares `RateLimited: { status: 429, data: z.object({ retryAfterMs: z.number() }) }`, and the ViewModel's state has `retryAfterMs: number | null`:
+
+```ts no-check
+async submit(input: ApplyInput) {
+  this.set({ retryAfterMs: null })
+  const result = await asResult(this.rpc.apply(input))
+  if (!result.ok) {
+    if (result.error.code === 'RateLimited') {
+      this.set({ retryAfterMs: result.error.data.retryAfterMs }) // number
+    }
+    throw result.error // async.submit.errorCode === 'RateLimited'
+  }
+  return result.data
+}
+```
+
+The client does not validate `data`, the same as outputs. The ts-pf server validates it against the declared schema when the procedure (its handler or middleware) throws the error. A `PFError` thrown outside the procedure (in a server call interceptor, `HandlerPlugin.onRequest` / `onContext`, or the context function) is sent without that check.
+
 `FormModel` knows only top-level fields, so an issue is keyed by the first segment of its path: `['address', 'city']` lands on `address`, and the first issue per field wins. When a nested object or array row has its own `FormModel`, pass `at` to keep only the issues under that path, keyed relative to it.
 
 Give each form only keys it has as fields. mvc-kit counts an error set with `setErrors` toward `valid`, and clears it only when that field is edited. An error on a key the form has no field for keeps the form invalid, with nothing on screen, until `clearErrors()`, `commit()`, or `reset()`. So drop the sub-forms' keys before the parent's call:
