@@ -1,3 +1,5 @@
+import { cancelBody } from './cancel-body.js'
+
 export const SSE_CONTENT_TYPE = 'text/event-stream'
 
 type SseEvent = {
@@ -107,11 +109,8 @@ export async function* readSseEvents(
       }
     }
   } finally {
-    try {
-      await reader.cancel()
-    } catch {
-      reader.releaseLock()
-    }
+    reader.releaseLock()
+    cancelBody(stream)
   }
 }
 

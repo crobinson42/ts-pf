@@ -120,7 +120,15 @@ The links cover only requests ts-pf sees. These can still lose the abort after a
 - A request a plugin or interceptor creates but does not return or pass to `next()`.
 - A request made inside a custom `fetch` (pass the one it was given straight to `fetch`), or one a host wraps in a new `Request` and drops before `handle()`.
 
-`signal` still means `request.signal`: cancelling only the response body calls the stream's `return()` and does not abort `signal`.
+`signal` still means `request.signal`: cancelling only the response body calls the stream's `return()` and does not abort `signal`. Message transports abort it on every cancel, so making HTTP match was considered and rejected (2026-11-29). On disconnect on Node 24, Astro 7.4's Node request/response helpers (HTTP/1), and `@hono/node-server` 2.1 and srvx 1.0 (each on HTTP/1 and HTTP/2), already aborted `signal` as well as calling `return()`. The local Workers runtime (Miniflare, workerd 1.20260730) aborted `signal` with `enable_request_signal` on and did not with it off; `return()` was not called in either case, so there was no sign of a body cancel to act on. Of the cases tested, only an in-process `FetchLink` → `FetchHandler` call cancelled the body alone; there the caller can also abort its own `signal`, which reaches the handler. The change would need a second signal per call, made before the output is known to be a stream, that follows `request.signal` (its reason included) after a GC, plus a way to tell a client cancel from the encoder's other `return()` calls. Deno, Bun, Vercel, deployed Workers, a full Astro app, and Astro over HTTP/2 were not tested. Revisit if a supported host cancels the body on disconnect without aborting `request.signal`.
+
+### Stopping a stream early cancels the response body
+
+Leaving a `for await` early (`break`, or a throw in the loop) must reach the server, as it does on message transports. `SseCodec` cancelled the response body, but `StreamCodec` only released its reader lock, so nothing told the server to stop. Both now release the lock and then cancel the body (`cancelBody`). The cancel is not awaited: when a `FetchInterceptor` has called `response.clone()`, it does not settle until the other copy is cancelled or the stream ends, and `SseCodec`, which awaited it, hung on `break`. A copy that is still open also keeps the server's stream open.
+
+Only response bodies are cancelled. The JSONL reader also reads input streams on the server, where what cancelling the request body does to the connection, and so to the response not yet sent, is up to the host. This is a precaution: over HTTP/1, the response still arrived after an early cancel with the Astro helpers, Hono, srvx, and `Readable.toWeb(req)`; HTTP/2 was not tested. A server that stops reading input early still only releases the lock.
+
+Both readers are async generators, so a manual `return()` before the first `next()` does not cancel the body, and one made while a `next()` is pending waits for the next item. With a real `fetch`, aborting the call's `signal` covers both cases. With an in-process `fetch` that calls `FetchHandler`, it only aborts the handler's `signal`: it does not cancel the body, and a pending `next()` stays pending unless the handler reacts to `signal`.
 
 ### Middleware `next()` is single-call; middleware maps domain errors
 
