@@ -35,7 +35,7 @@ Fetch interceptors see raw `Request` / `Response` / fetch throws, not mapped `PF
 
 Replace a request with `next(new Request(request, { … }))`, built from the one you were given, which keeps its `signal`. `headers` in that init replaces every header: start from `new Headers(request.headers)` (stream input and file uploads fail without the original `content-type`). `new Request(request, …)` uses up the body of `request` unless you pass a new `body`: to call `next()` more than once, build each attempt with `new Request(request.clone(), { signal: request.signal })`. Never a bare `request.clone()`: in Node it can lose the caller's abort after a GC.
 
-Headers for every call go in the `headers` option: an object, or a function (sync or async) that runs for each request `FetchLink` sends, so again for each `RetryPlugin` attempt (a throw rejects the call with that error as is, not wrapped in a `PFError`). `FetchLink` sets `content-type` and `x-ts-pf-protocol` itself, and its values win:
+Headers for every call go in the `headers` option: an object, or a function (sync or async) that runs once each time `FetchLink` builds a request: again for each `RetryPlugin` attempt, but not for each `next()` in an interceptor (a throw rejects the call with that error as is, not wrapped in a `PFError`). `FetchLink` sets `content-type` and `x-ts-pf-protocol` itself, and its values win:
 
 ```ts no-check
 new FetchLink({

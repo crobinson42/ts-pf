@@ -26,7 +26,7 @@ const client = createClient<typeof contract>(
 
 To replace the request, pass `next()` a `new Request(request, { … })` built from the one you were given, which keeps its `signal`. `headers` in that init replaces every header, so start from `new Headers(request.headers)`: without the original `content-type`, stream input and file uploads fail. `new Request(request, …)` also uses up the body of `request` unless you pass a new `body`. To call `next()` more than once, build each attempt with `new Request(request.clone(), { signal: request.signal })`, and don't pass a bare `request.clone()`: in Node it can lose the caller's abort after a garbage collection.
 
-To send headers with every call, use the `headers` option: an object, or a function (sync or async) that runs for each request `FetchLink` sends, so again for each `RetryPlugin` attempt. If it throws, the call rejects with that error as is: a `PFError` such as `UNAUTHORIZED` reaches `asResult`, and any other error is not wrapped in one. `FetchLink` sets `content-type` and `x-ts-pf-protocol` itself, so its values win over yours:
+To send headers with every call, use the `headers` option: an object, or a function (sync or async) that runs once each time `FetchLink` builds a request: again for each `RetryPlugin` attempt, but not for each `next()` in an interceptor. If it throws, the call rejects with that error as is: a `PFError` such as `UNAUTHORIZED` reaches `asResult`, and any other error is not wrapped in one. `FetchLink` sets `content-type` and `x-ts-pf-protocol` itself, so its values win over yours:
 
 ```ts no-check
 new FetchLink({
