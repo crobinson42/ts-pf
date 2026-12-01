@@ -348,6 +348,52 @@ describe('createClient', () => {
     expect(seen).toEqual(['1'])
   })
 
+  it('calls fetch with only a Request, with its own headers and the headers option', async () => {
+    let token = 0
+    const seen = vi.fn((...args: Parameters<typeof fetch>) =>
+      fetchImpl(...args),
+    )
+    const withHeaders = createClient<typeof contract>(
+      new FetchLink({
+        url: 'http://localhost/rpc',
+        fetch: seen,
+        headers: async () => ({ authorization: `Bearer ${++token}` }),
+      }),
+    )
+    await withHeaders.planet.list()
+    await withHeaders.planet.list()
+    for (const [i, args] of seen.mock.calls.entries()) {
+      expect(args).toEqual([expect.any(Request)])
+      const { headers } = args[0] as Request
+      expect(headers.get('authorization')).toBe(`Bearer ${i + 1}`)
+      expect(headers.get('content-type')).toBe('application/json')
+      expect(headers.get(PROTOCOL_HEADER)).toBe(PROTOCOL_VERSION)
+    }
+    expect(seen).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps its own content-type and protocol headers over the headers option', async () => {
+    let sent: Request | undefined
+    const conflicting = createClient<typeof contract>(
+      new FetchLink({
+        url: 'http://localhost/rpc',
+        fetch: async (request) => {
+          sent = request as Request
+          return fetchImpl(request)
+        },
+        headers: {
+          'x-app': '1',
+          'content-type': 'text/plain',
+          [PROTOCOL_HEADER]: '2',
+        },
+      }),
+    )
+    await conflicting.planet.list()
+    expect(sent?.headers.get('x-app')).toBe('1')
+    expect(sent?.headers.get('content-type')).toBe('application/json')
+    expect(sent?.headers.get(PROTOCOL_HEADER)).toBe(PROTOCOL_VERSION)
+  })
+
   it('does not invoke fetch with FetchLink as this', async () => {
     const fetchImplBound: typeof fetch = async function (
       this: unknown,
