@@ -35,7 +35,7 @@ Fetch interceptors see raw `Request` / `Response` / fetch throws, not mapped `PF
 
 Replace a request with `next(new Request(request, { … }))`, built from the one you were given, which keeps its `signal`. `headers` in that init replaces every header: start from `new Headers(request.headers)` (stream input and file uploads fail without the original `content-type`). `new Request(request, …)` uses up the body of `request` unless you pass a new `body`: to call `next()` more than once, build each attempt with `new Request(request.clone(), { signal: request.signal })`. Never a bare `request.clone()`: in Node it can lose the caller's abort after a GC.
 
-Headers for every call go in the `headers` option: an object, or a function (sync or async) that runs on each call. `FetchLink` adds `content-type` and `x-ts-pf-protocol` itself:
+Headers for every call go in the `headers` option: an object, or a function (sync or async) that runs once per call and again for each `RetryPlugin` attempt (a throw rejects the call with that error, not a `PFError`). `FetchLink` sets `content-type` and `x-ts-pf-protocol` itself, and its values win:
 
 ```ts no-check
 new FetchLink({
@@ -67,4 +67,5 @@ On a unary failure the rejected `PFError.status` is the HTTP response status (de
 
 - Retry / cache / dedupe here (`RetryPlugin` / `DedupePlugin` / `CachePlugin` on `createClient`). Rewriting the method is fine: the userland GET bridge's client half (`getInterceptor`, `examples/plugins/src/get-link.ts`; see `ts-pf-server-http` "Cacheable reads") is a `FetchInterceptor`.
 - `isLocalFailure` inside Fetch interceptors.
-- Set `headers` in a custom `fetch` (`fetch(input, { ...init, headers })`). They replace every header on the request, including `content-type` and `x-ts-pf-protocol`: plain JSON calls can still work, but stream input fails with `400` `Invalid JSON`. Use the `headers` option or an interceptor.
+- Set `headers` in a custom `fetch` (`fetch(input, { ...init, headers })`). They replace every header on the request, including `content-type` and `x-ts-pf-protocol`: plain JSON calls can still work, but stream input and file uploads fail with `400` `Invalid JSON`. Use the `headers` option or an interceptor.
+- Set `signal` in a custom `fetch`: it replaces the caller's, so aborting the call no longer reaches the request.
