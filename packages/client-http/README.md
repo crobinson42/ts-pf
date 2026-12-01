@@ -24,7 +24,18 @@ const client = createClient<typeof contract>(
 )
 ```
 
-To replace the request, pass `next()` a `new Request(request, { … })` built from the one you were given, which keeps its `signal`. `headers` in that init replaces every header, so start from `new Headers(request.headers)`: without the original `content-type`, stream input and file uploads fail. `new Request(request, …)` also uses up the body of `request` unless you pass a new `body`. To call `next()` more than once, build each attempt with `new Request(request.clone(), { signal: request.signal })`, and don't pass a bare `request.clone()`: in Node it can lose the caller's abort after a garbage collection. A custom `fetch` should pass its request straight to `fetch(request, init)`, not wrap it in another `Request`.
+To replace the request, pass `next()` a `new Request(request, { … })` built from the one you were given, which keeps its `signal`. `headers` in that init replaces every header, so start from `new Headers(request.headers)`: without the original `content-type`, stream input and file uploads fail. `new Request(request, …)` also uses up the body of `request` unless you pass a new `body`. To call `next()` more than once, build each attempt with `new Request(request.clone(), { signal: request.signal })`, and don't pass a bare `request.clone()`: in Node it can lose the caller's abort after a garbage collection.
+
+To send headers with every call, use the `headers` option: an object, or a function (sync or async) that runs on each call. `FetchLink` adds `content-type` and `x-ts-pf-protocol` for you:
+
+```ts no-check
+new FetchLink({
+  url: '/rpc',
+  headers: async () => ({ authorization: `Bearer ${await getToken()}` }),
+})
+```
+
+A custom `fetch` is called with one argument, the `Request`. Its type is `typeof fetch`, but `FetchLink` never passes `init`. Pass that request straight to `fetch(request)`, or `fetch(request, { … })` for options such as `credentials`, and don't wrap it in another `Request`. Don't set `headers` there: they replace every header on the request, including `content-type` and `x-ts-pf-protocol`. Plain JSON calls can still work without them, but stream input fails with `400` `Invalid JSON`.
 
 `FetchLink` sends `x-ts-pf-protocol: 1`. A response whose `x-ts-pf-protocol` is present and not `1` is not decoded; the call rejects with `INTERNAL`, the HTTP status, and message `Unsupported protocol version (x-ts-pf-protocol: <value>)` — not a local failure, so `RetryPlugin` does not retry it by default. A response without the header that fails to decode is `INTERNAL` with the HTTP status (`Non-RPC response (HTTP …)`).
 
