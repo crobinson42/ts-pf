@@ -1,5 +1,15 @@
 # @ts-pf/client-http
 
+## 1.1.5
+
+### Patch Changes
+
+- [#90](https://github.com/crobinson42/ts-pf/pull/90) [`29b887b`](https://github.com/crobinson42/ts-pf/commit/29b887b020e2425b533fa87202b4b33b9fd0f26e) Thanks [@crobinson42](https://github.com/crobinson42)! - Docs: the README and skill now cover `FetchLink`'s `headers` option (an object, or a function that runs on each call). They also say that a custom `fetch` is called with only a `Request`, that setting `headers` in its `fetch(request, { headers })` drops `content-type` and `x-ts-pf-protocol`, and that setting `signal` there cuts off the caller's abort. No code change.
+- Updated dependencies []:
+  - @ts-pf/client@1.1.5
+  - @ts-pf/http@1.1.5
+  - @ts-pf/protocol@1.1.5
+
 ## 1.1.4
 
 ### Patch Changes
