@@ -1,5 +1,9 @@
 # @ts-pf/protocol
 
+## 1.1.5
+
+No changes in this release.
+
 ## 1.1.4
 
 No changes in this release.

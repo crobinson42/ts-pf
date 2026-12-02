@@ -1,6 +1,6 @@
 {
   "name": "@ts-pf/file",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Opt-in MultipartCodec for File/Blob attachments",
   "keywords": [
     "ts-pf",
@@ -50,15 +50,15 @@
     "lint": "biome check src tests"
   },
   "dependencies": {
-    "@ts-pf/http": "^1.1.4",
-    "@ts-pf/protocol": "^1.1.4"
+    "@ts-pf/http": "^1.1.5",
+    "@ts-pf/protocol": "^1.1.5"
   },
   "devDependencies": {
-    "@ts-pf/client": "^1.1.4",
-    "@ts-pf/client-http": "^1.1.4",
-    "@ts-pf/contract": "^1.1.4",
-    "@ts-pf/server": "^1.1.4",
-    "@ts-pf/server-http": "^1.1.4",
+    "@ts-pf/client": "^1.1.5",
+    "@ts-pf/client-http": "^1.1.5",
+    "@ts-pf/contract": "^1.1.5",
+    "@ts-pf/server": "^1.1.5",
+    "@ts-pf/server-http": "^1.1.5",
     "zod": "^4.0.0"
   }
 }
