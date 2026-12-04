@@ -1,5 +1,13 @@
 # @ts-pf/server
 
+## 1.2.0
+
+### Patch Changes
+
+- Updated dependencies [[`be05391`](https://github.com/crobinson42/ts-pf/commit/be05391705889295283d9f63d6aa07324832d55d)]:
+  - @ts-pf/contract@1.2.0
+  - @ts-pf/protocol@1.2.0
+
 ## 1.1.5
 
 ### Patch Changes
