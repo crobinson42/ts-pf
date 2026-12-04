@@ -1,5 +1,11 @@
 # @ts-pf/contract
 
+## 1.2.0
+
+### Minor Changes
+
+- [#94](https://github.com/crobinson42/ts-pf/pull/94) [`be05391`](https://github.com/crobinson42/ts-pf/commit/be05391705889295283d9f63d6aa07324832d55d) Thanks [@crobinson42](https://github.com/crobinson42)! - Export the `ExpandResult` and `ExpandedOutput` types. The inferred return of a function generic in an expansion list contains `ExpandResult<O, X, P>`, so a package that emits declarations for one without a return annotation failed with TS2883 until now.
+
 ## 1.1.5
 
 No changes in this release.
