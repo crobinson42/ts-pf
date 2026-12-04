@@ -157,7 +157,7 @@ describe('expand: builder contract', () => {
     type Get = InferContractProcedure<typeof contract.posts.get>
     type O = Get['output']
     type X = Get['expand']
-    // What a declaration emitter writes for a function generic in `P`.
+    // How a function generic in `P` annotates its result.
     const read = <const P extends (keyof X['fields'] & string)[]>(
       populate: P,
     ): Promise<ExpandResult<O, X, P>> => client.posts.get({ id: 'p', populate })

@@ -89,14 +89,14 @@ type ExpandAt<T, Path, F, P> = Path extends readonly [
   : ExpandObject<T, F, P>
 
 /**
- * `O` with the fields named in `P` (a union of field names) expanded and the
- * other expandable fields in their plain form.
+ * `O` with the fields named in `Names` (a union of field names) expanded and
+ * the other expandable fields in their plain form.
  */
-export type ExpandedOutput<O, X extends Expansion, P> = ExpandAt<
+export type ExpandedOutput<O, X extends Expansion, Names> = ExpandAt<
   O,
   X['at'],
   X['fields'],
-  P
+  Names
 >
 
 /**

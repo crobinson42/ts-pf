@@ -1,6 +1,6 @@
 ---
 name: ts-pf-contract
-description: "Use when defining a ts-pf contract with procedure, router, schemas, typed errors, expandable outputs, or InferContract* types. Triggers: @ts-pf/contract, procedure, router, registerSchemaAdapter, toValidationIssues, ClientError, .errors(), .input(), .output(), .expand(), populate, Expansion, InferExpandedOutput."
+description: "Use when defining a ts-pf contract with procedure, router, schemas, typed errors, expandable outputs, or InferContract* types. Triggers: @ts-pf/contract, procedure, router, registerSchemaAdapter, toValidationIssues, ClientError, .errors(), .input(), .output(), .expand(), populate, Expansion, InferExpandedOutput, ExpandResult."
 ---
 
 # @ts-pf/contract
@@ -63,7 +63,7 @@ Nest slice routers: `router({ planet: planetContract, star: starContract })`. Pi
 - `InferContractInputs`, `InferContractOutputs`, `InferContractErrors`, `InferErrorData`
 - `InferContractProcedure<T>` (type) — `{ input, parsedInput, output, errors, meta, expand }` of one procedure type, or `never` (`input` is what a caller sends, `parsedInput` what the handler receives; a codegen `ContractProcedure<I, O>` has both as `I`; `expand` is its `Expansion` or `never`); `IsContractProcedure<T>` (type) — `true` / `false`. For tooling that walks a contract type (a builder or a codegen `ContractProcedure`) without re-deriving the match.
 - `ContractProtocolErrorCode` (type) — the closed protocol codes `ClientError` falls back to
-- `.expand({ key, at?, fields })`; `Expansion<Key, At, Fields>` (type, the 6th `ContractProcedure` parameter); `InferExpandedOutput<T, ['authorId']>` (type; `InferContractOutputs` gives the wide output); `ExpandResult<O, X, P>` / `ExpandedOutput<O, X, 'authorId'>` (types: the same from an output and an `Expansion`; annotate code generic in the list with them, which a `.d.ts` needs, TS2883 otherwise); `ContractExpandDef` (type, `~pf.expand`)
+- `.expand({ key, at?, fields })`; `Expansion<Key, At, Fields>` (type, the 6th `ContractProcedure` parameter); `InferExpandedOutput<T, ['authorId']>` (type; `InferContractOutputs` gives the wide output); `ExpandResult<O, X, P>` / `ExpandedOutput<O, X, 'authorId'>` (types: the same from an output and an `Expansion`, for code generic in the list or the procedure; a function generic in the list infers `ExpandResult`, so its `.d.ts` names it; annotate with `ContractResultPromise<…>`, not `Promise<…>`, to keep typed errors); `ContractExpandDef` (type, `~pf.expand`)
 
 ## Pair with
 
