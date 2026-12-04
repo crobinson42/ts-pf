@@ -100,7 +100,7 @@ export type Get = ContractProcedure<
 
 `InferExpandedOutput<typeof contract.posts.get, ['authorId']>` names the narrowed type wherever a call does not produce it. `InferContractOutputs` and `InferContractProcedure['output']` give the wide output.
 
-Code that is generic in the list, or in the procedure, can also name the result from the output `O` and the `Expansion` `X`: `ExpandResult<O, X, P>` is what a call passing `P` returns (a tuple narrows, a non-tuple array gives `O`), and `ExpandedOutput<O, X, 'authorId'>` takes a union of field names. A function generic in the list infers `ContractResultPromise<ExpandResult<…>, …>`, so its `.d.ts` refers to these names; both are exported, so it emits without an annotation. When you do annotate, keep `ContractResultPromise` so `asResult` still sees the typed errors.
+Code that is generic in the list, or in the procedure, can also name the result from the output `O` and the `Expansion` `X`: `ExpandResult<O, X, P>` is what a call passing `P` returns (a tuple narrows, a non-tuple array gives `O`), and `ExpandedOutput<O, X, 'authorId'>` takes a union of field names. A function generic in the list infers `ContractResultPromise<ExpandResult<…>, …>`, so its `.d.ts` refers to `ExpandResult`; both are exported, so it emits without an annotation. When you do annotate, keep `ContractResultPromise` so `asResult` still sees the typed errors.
 
 ```ts
 import type {

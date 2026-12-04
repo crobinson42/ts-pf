@@ -1,6 +1,8 @@
 import {
+  type ClientError,
   type ContractClient,
   type ContractProcedure,
+  type ContractResultPromise,
   type ExpandedOutput,
   type ExpandResult,
   type Expansion,
@@ -160,7 +162,10 @@ describe('expand: builder contract', () => {
     // How a function generic in `P` annotates its result.
     const read = <const P extends (keyof X['fields'] & string)[]>(
       populate: P,
-    ): Promise<ExpandResult<O, X, P>> => client.posts.get({ id: 'p', populate })
+    ): ContractResultPromise<
+      ExpandResult<O, X, P>,
+      ClientError<Get['errors']>
+    > => client.posts.get({ id: 'p', populate })
 
     const post = await read(['authorId'])
     expectTypeOf(post).toEqualTypeOf<
