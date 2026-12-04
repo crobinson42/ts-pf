@@ -38,6 +38,7 @@ export const contract = router({
 When a read takes a list of fields to expand (`populate`, `expand`, `include`), `.expand()` makes the output type follow that list on every client: `createClient`, `createLocalClient`, `@ts-pf/swr`, `@ts-pf/mvc-kit`, `@ts-pf/astro`, and codegen output.
 
 ```ts
+// posts.ts
 import { type ContractClient, procedure, router } from '@ts-pf/contract'
 import { z } from 'zod'
 
@@ -99,6 +100,26 @@ export type Get = ContractProcedure<
 
 `InferExpandedOutput<typeof contract.posts.get, ['authorId']>` names the narrowed type wherever a call does not produce it. `InferContractOutputs` and `InferContractProcedure['output']` give the wide output.
 
+Code that is generic in the list, or in the procedure, names the result from the output `O` and the `Expansion` `X` instead: `ExpandResult<O, X, P>` is what a call passing `P` returns (a tuple narrows, a non-tuple array gives `O`), and `ExpandedOutput<O, X, 'authorId'>` takes a union of field names. A `.d.ts` for such a function refers to `ExpandResult`, so a package that exports one with `declaration: true` needs these names (TS2883 otherwise).
+
+```ts
+import type {
+  ContractClient,
+  ExpandResult,
+  InferContractProcedure,
+} from '@ts-pf/contract'
+import type { posts } from './posts.js'
+
+declare const client: ContractClient<typeof posts>
+type Get = InferContractProcedure<typeof posts.get>
+
+export const getPost = <const P extends (keyof Get['expand']['fields'] & string)[]>(
+  id: string,
+  populate: P,
+): Promise<ExpandResult<Get['output'], Get['expand'], P>> =>
+  client.get({ id, populate })
+```
+
 ## Use it on both sides
 
 ```ts
@@ -145,7 +166,7 @@ Serving `app` over HTTP (`FetchHandler`) and the rest of the happy path: [root R
 - `InferContractInputs`, `InferContractOutputs`, `InferContractErrors`, `InferErrorData`
 - `InferContractProcedure<T>` (type) — `{ input, parsedInput, output, errors, meta, expand }` of one procedure type, or `never` (`input` is what a caller sends, `parsedInput` what the handler receives; a codegen `ContractProcedure<I, O>` has both as `I`; `expand` is its `Expansion` or `never`); `IsContractProcedure<T>` (type) — `true` / `false`. For tooling that walks a contract type (a builder or a codegen `ContractProcedure`) without re-deriving the match.
 - `ContractProtocolErrorCode` (type) — the closed protocol codes `ClientError` falls back to
-- `.expand({ key, at?, fields })`, `Expansion<Key, At, Fields>` (type: the hand-writable 6th `ContractProcedure` parameter; `Fields` are output types), `InferExpandedOutput<T, P>` (type: the output a call passing the tuple `P` returns), `ContractExpandDef` (type: the runtime `~pf.expand` record): see [Expandable outputs](#expandable-outputs)
+- `.expand({ key, at?, fields })`, `Expansion<Key, At, Fields>` (type: the hand-writable 6th `ContractProcedure` parameter; `Fields` are output types), `InferExpandedOutput<T, P>` (type: the output a call passing the tuple `P` returns), `ExpandResult<O, X, P>` / `ExpandedOutput<O, X, Names>` (types: the same from an output and an `Expansion`, for generic code), `ContractExpandDef` (type: the runtime `~pf.expand` record): see [Expandable outputs](#expandable-outputs)
 
 ## Agent skills
 

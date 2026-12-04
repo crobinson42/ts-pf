@@ -1,6 +1,8 @@
 import {
   type ContractClient,
   type ContractProcedure,
+  type ExpandedOutput,
+  type ExpandResult,
   type Expansion,
   type InferContractProcedure,
   type InferExpandedOutput,
@@ -149,6 +151,23 @@ describe('expand: builder contract', () => {
     >().toEqualTypeOf<z.output<typeof PostWide>>()
     // @ts-expect-error 'title' is not an expandable field
     type _Bad = InferExpandedOutput<typeof contract.posts.get, ['title']>
+  })
+
+  it('ExpandResult and ExpandedOutput name a call generic in its list', async () => {
+    type Get = InferContractProcedure<typeof contract.posts.get>
+    type O = Get['output']
+    type X = Get['expand']
+    // What a declaration emitter writes for a function generic in `P`.
+    const read = <const P extends (keyof X['fields'] & string)[]>(
+      populate: P,
+    ): Promise<ExpandResult<O, X, P>> => client.posts.get({ id: 'p', populate })
+
+    const post = await read(['authorId'])
+    expectTypeOf(post).toEqualTypeOf<
+      InferExpandedOutput<typeof contract.posts.get, ['authorId']>
+    >()
+    expectTypeOf(post).toEqualTypeOf<ExpandedOutput<O, X, 'authorId'>>()
+    expectTypeOf<ExpandResult<O, X, 'authorId'[]>>().toEqualTypeOf<O>()
   })
 })
 

@@ -43,7 +43,7 @@ packages/mcp/bench/gen.mjs               400-procedure type-cost fixture (`npm r
 packages/contract/src/
   builder.ts          procedure singleton, router()
   procedure.ts        ContractProcedure brand (6th param TExpand, default never)
-  expand.ts           Expansion (hand-writable), ExpandResult / ExpandedOutput (wide minus expanded; `at` walk), ExpandCheck ('~error' messages for .expand())
+  expand.ts           Expansion (hand-writable), ExpandResult / ExpandedOutput (exported: a declaration generic in the list names them; wide minus expanded; `at` walk), ExpandCheck ('~error' messages for .expand())
   router.ts           nested-object brand + walk
   schema.ts           validateSchema dispatch
   typebox-static.ts   structural Static (no typebox import; optional peer stays optional in published types)
