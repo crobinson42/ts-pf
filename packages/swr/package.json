@@ -59,7 +59,7 @@
     "@ts-pf/client": "^1.2.0",
     "@ts-pf/server": "^1.2.0",
     "@ts-pf/stream": "^1.2.0",
-    "@types/react": "^19.1.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.1.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
