@@ -1,5 +1,11 @@
 # @ts-pf/contract
 
+## 1.4.0
+
+### Minor Changes
+
+- [#100](https://github.com/crobinson42/ts-pf/pull/100) [`1c92c70`](https://github.com/crobinson42/ts-pf/commit/1c92c702bfad3329c38ebbe8846ca0c163b036a6) Thanks [@crobinson42](https://github.com/crobinson42)! - Add the `ts-pf-init` bin to `@ts-pf/contract`. `npx @ts-pf/contract` (run it in a project that has the package installed) adds the one-line pointer to the ts-pf agent docs (`node_modules/@ts-pf/contract/agent/ts-pf.md`) to `AGENTS.md`, else `CLAUDE.md`, else a new `AGENTS.md`. Re-running it changes nothing; `--dry-run` previews and `--file <path>` picks the file (use `--file CLAUDE.md` for Claude Code when you keep both). It is a bin, not an export: `exports` is unchanged and the library never imports it.
+
 ## 1.3.0
 
 ### Minor Changes
