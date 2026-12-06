@@ -71,6 +71,6 @@ await client.avatar.upload({ userId: 'u1', image }) // sent as multipart/form-da
 
 `MultipartCodec` wraps `JsonCodec` (override with `{ inner }`). Wire details: [`PROTOCOL.md`](https://github.com/crobinson42/ts-pf/blob/main/packages/protocol/PROTOCOL.md) (Binary attachments). Serving `handler`: [root README](https://github.com/crobinson42/ts-pf#serving-fetchhandler).
 
-## Agent skills
+## Agent docs
 
-This package ships [`ts-pf-file`](https://github.com/crobinson42/ts-pf/blob/main/packages/file/skills/ts-pf-file/SKILL.md). Sync with `npx skills experimental_sync -y`.
+This package ships [`agent/file.md`](https://github.com/crobinson42/ts-pf/blob/main/packages/file/agent/file.md) (`node_modules/@ts-pf/file/agent/file.md`).

@@ -42,6 +42,7 @@
   },
   "files": [
     "dist",
+    "agent",
     "skills"
   ],
   "scripts": {

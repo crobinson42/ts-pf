@@ -2,7 +2,7 @@
 
 Opt-in Astro endpoint and in-process page caller for ts-pf. A thin shell around `FetchHandler` and `createClient` — not an integration, middleware, or Astro Actions adapter.
 
-Agent skill: [`skills/ts-pf-astro/`](skills/ts-pf-astro/). Sync with `npx skills experimental_sync -y`.
+Agent docs: [`agent/astro.md`](agent/astro.md) (ships in the package: `node_modules/@ts-pf/astro/agent/astro.md`).
 
 The package root (`@ts-pf/astro`) exports the client helpers (`createAstroClient`, `withBase`). Server helpers are `@ts-pf/astro/server`. Requires **astro 7** (`>=7.0.0 <8`). The app also imports `@ts-pf/contract`, `@ts-pf/server`, `@ts-pf/server-http`, `@ts-pf/client`, and `@ts-pf/client-http`; declare them on the same major as `@ts-pf/astro` (every `@ts-pf/*` package releases on one version). Pass `import.meta.env.BASE_URL` through `withBase` from app source. This package does not read it.
 

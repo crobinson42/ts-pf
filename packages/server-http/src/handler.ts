@@ -116,7 +116,7 @@ export class FetchHandler<TCtx = unknown> {
   }
 
   /**
-   * The call pipeline (see the ts-pf skill, "Call pipeline"): each numbered
+   * The call pipeline (see the ts-pf-library skill, "Call pipeline"): each numbered
    * step is a method below. Any throw from steps 0–5, including
    * `METHOD_NOT_ALLOWED`, `NOT_FOUND`, codec `BAD_REQUEST`, and an
    * `onResponse` plugin on the success path, takes the step-6 error path.

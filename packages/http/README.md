@@ -61,6 +61,6 @@ Wire spec: [`PROTOCOL.md`](https://github.com/crobinson42/ts-pf/blob/main/packag
 - `PROTOCOL_HEADER`, `joinProcedurePath`, `parseProcedurePath`
 - `httpStatus`, `PROTOCOL_HTTP_STATUS`
 
-## Agent skills
+## Agent docs
 
-This package ships [`ts-pf-http`](https://github.com/crobinson42/ts-pf/blob/main/packages/http/skills/ts-pf-http/SKILL.md). Sync with `npx skills experimental_sync -y`.
+This package ships [`agent/http.md`](https://github.com/crobinson42/ts-pf/blob/main/packages/http/agent/http.md) (`node_modules/@ts-pf/http/agent/http.md`).

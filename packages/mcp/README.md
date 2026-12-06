@@ -2,7 +2,7 @@
 
 Opt-in MCP tools from a ts-pf contract. The contract defines the tools, an executor runs them (your `app` in-process, or a typed client), and the official MCP SDK v2 serves them. A projection plus an executor: no MCP wire code here, and no ts-pf HTTP or message handler is reused.
 
-Agent skill: [`skills/ts-pf-mcp/`](skills/ts-pf-mcp/). Sync with `npx skills experimental_sync -y`.
+Agent docs: [`agent/mcp.md`](agent/mcp.md) (ships in the package: `node_modules/@ts-pf/mcp/agent/mcp.md`).
 
 ```sh
 npm i @ts-pf/mcp @modelcontextprotocol/server   # the SDK peer is only needed for ./sdk

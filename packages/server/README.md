@@ -281,6 +281,6 @@ export const app = impl.use(mapDomainErrors).router({
 - `mapStreamErrors`
 - `onStart` / `onSuccess` / `onError` / `onFinish`
 
-## Agent skills
+## Agent docs
 
-This package ships [`ts-pf-server`](https://github.com/crobinson42/ts-pf/blob/main/packages/server/skills/ts-pf-server/SKILL.md). Sync with `npx skills experimental_sync -y`.
+This package ships [`agent/server.md`](https://github.com/crobinson42/ts-pf/blob/main/packages/server/agent/server.md) (`node_modules/@ts-pf/server/agent/server.md`).

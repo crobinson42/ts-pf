@@ -1,6 +1,6 @@
 # Guides
 
-Human-oriented guides that sit between the root [README](../README.md) (happy path and snippets), the per-package skills (`packages/<pkg>/skills/ts-pf-<pkg>/SKILL.md`, agent cheat sheets with `API` / `Don't` lists), and the wire spec [`PROTOCOL.md`](../packages/protocol/PROTOCOL.md). Every fenced `ts` block here is type-checked by `npm run check:snippets`.
+Human-oriented guides that sit between the root [README](../README.md) (happy path and snippets), the per-package agent docs (`packages/<pkg>/agent/<pkg>.md`, cheat sheets with `API` / `Don't` lists), and the wire spec [`PROTOCOL.md`](../packages/protocol/PROTOCOL.md). Every fenced `ts` block here is type-checked by `npm run check:snippets`.
 
 | Page | What it covers |
 |---|---|

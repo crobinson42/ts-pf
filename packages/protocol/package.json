@@ -46,7 +46,7 @@
     "dist",
     "conformance",
     "PROTOCOL.md",
-    "skills"
+    "agent"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

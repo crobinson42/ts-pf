@@ -172,6 +172,6 @@ Serving `app` over HTTP (`FetchHandler`) and the rest of the happy path: [root R
 - `ContractProtocolErrorCode` (type) — the closed protocol codes `ClientError` falls back to
 - `.expand({ key, at?, fields })`, `Expansion<Key, At, Fields>` (type: the hand-writable 6th `ContractProcedure` parameter; `Fields` are output types), `InferExpandedOutput<T, P>` (type: the output a call passing the tuple `P` returns), `ExpandResult<O, X, P>` / `ExpandedOutput<O, X, Names>` (types: the same from an output and an `Expansion`, for generic code; `ExpandedOutput` takes a union of names), `ContractExpandDef` (type: the runtime `~pf.expand` record): see [Expandable outputs](#expandable-outputs)
 
-## Agent skills
+## Agent docs
 
-This package ships [`ts-pf-contract`](https://github.com/crobinson42/ts-pf/blob/main/packages/contract/skills/ts-pf-contract/SKILL.md) and the hub catalog [`ts-pf-app`](https://github.com/crobinson42/ts-pf/blob/main/packages/contract/skills/ts-pf-app/SKILL.md) (Fetch happy path plus opt-in capabilities). Sync with `npx skills experimental_sync -y`.
+This package ships [`agent/contract.md`](https://github.com/crobinson42/ts-pf/blob/main/packages/contract/agent/contract.md) and the entry file [`agent/ts-pf.md`](https://github.com/crobinson42/ts-pf/blob/main/packages/contract/agent/ts-pf.md) (Fetch happy path plus a catalog of every `@ts-pf/*` package, installed or not). Point your `AGENTS.md` at `node_modules/@ts-pf/contract/agent/ts-pf.md`.
