@@ -9,6 +9,7 @@
         "../docs/*.md",
         "../packages/*/README.md",
         "../packages/*/package.json",
+        "../packages/*/agent/**",
         "../packages/protocol/PROTOCOL.md"
       ],
       "outputs": ["dist/**"]

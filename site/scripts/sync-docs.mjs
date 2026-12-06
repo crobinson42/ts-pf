@@ -1,8 +1,9 @@
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const SITE_BASE = '/ts-pf'
+const SITE_ORIGIN = 'https://crobinson42.github.io'
 const GITHUB = 'https://github.com/crobinson42/ts-pf'
 const GITHUB_BLOB = `${GITHUB}/blob/main/`
 const GITHUB_TREE = `${GITHUB}/tree/main/`
@@ -13,6 +14,7 @@ const siteRoot = path.resolve(
 )
 const repoRoot = path.resolve(siteRoot, '..')
 const contentRoot = path.join(siteRoot, 'src/content/docs')
+const publicRoot = path.join(siteRoot, 'public')
 const check = process.argv.includes('--check')
 
 const PACKAGE_ORDER = [
@@ -137,6 +139,7 @@ if (check) {
   }
 } else {
   await writePages(generatedFiles)
+  await writeAgentDocs(packages, guides)
 }
 
 async function readRepoFile(rel) {
@@ -466,4 +469,56 @@ async function writePages(pages) {
     await mkdir(path.dirname(file), { recursive: true })
     await writeFile(file, content)
   }
+}
+
+// The agent docs ship in each npm package (`agent/<pkg>.md`); the site also
+// serves the latest copy for agents that cannot read `node_modules` (pnpm or
+// Yarn PnP, a repo without an install). They mirror the repo layout under
+// `packages/<pkg>/agent/` so the docs' relative links still resolve, and
+// `llms.txt` indexes them (https://llmstxt.org). Generated and gitignored.
+async function writeAgentDocs(listed, guideList) {
+  const served = path.join(publicRoot, 'packages')
+  await rm(served, { recursive: true, force: true })
+  const withAgent = []
+  for (const pkg of listed) {
+    const from = path.join(repoRoot, 'packages', pkg.dirName, 'agent')
+    try {
+      await cp(from, path.join(served, pkg.dirName, 'agent'), {
+        recursive: true,
+      })
+    } catch (error) {
+      if (error && error.code === 'ENOENT') continue
+      throw error
+    }
+    withAgent.push(pkg)
+  }
+  const url = (rel) => `${SITE_ORIGIN}${SITE_BASE}/${rel}`
+  const lines = [
+    '# ts-pf',
+    '',
+    '> Contract-first TypeScript RPC. One procedure model; Fetch is an adapter. These are the agent docs that ship in each @ts-pf/* npm package (`node_modules/@ts-pf/<pkg>/agent/<pkg>.md`), served here at the latest release.',
+    '',
+    'Start with the entry file: it has the happy path and a catalog of every package. Prefer the copy in `node_modules` when installed: it matches your version.',
+    '',
+    '## Agent docs',
+    '',
+    `- [ts-pf (entry file)](${url('packages/contract/agent/ts-pf.md')}): happy path, package catalog, names, don'ts`,
+    `- [Compose and browser bundles](${url('packages/contract/agent/ts-pf/compose.md')}): feature slices, two servers, the lint rule for browser bundles`,
+    `- [Opt-in happy paths](${url('packages/contract/agent/ts-pf/opt-in.md')}): snippets for packages that are not installed yet`,
+    ...withAgent.map(
+      (pkg) =>
+        `- [${pkg.name}](${url(`packages/${pkg.dirName}/agent/${pkg.dirName}.md`)}): ${pkg.description}`,
+    ),
+    '',
+    '## Guides',
+    '',
+    ...guideList.map(
+      (guide) =>
+        `- [${heading(guide.markdown) ?? guide.slug}](${url(`guides/${guide.slug}/`)})`,
+    ),
+    `- [Protocol](${url('protocol/')}): the wire spec`,
+    '',
+  ]
+  await writeFile(path.join(publicRoot, 'llms.txt'), lines.join('\n'))
+  await readFile(path.join(served, 'contract/agent/ts-pf.md')) // the URL llms.txt and the entry file advertise
 }

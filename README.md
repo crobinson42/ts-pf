@@ -64,13 +64,13 @@ Prose for humans, between this README and the wire spec. Index: [`docs/README.md
 
 Each `@ts-pf/*` package ships `agent/<name>.md` in its npm tarball: the `Do` / `API` / `Pair with` / `Don't` cheat sheet for the version you installed. `@ts-pf/contract` also ships the entry file `agent/ts-pf.md`: the Fetch happy path and a catalog of every `@ts-pf/*` package, including the opt-in ones your app has not installed yet, so an agent can propose the right package instead of inventing an API.
 
-Add one line to your project's `AGENTS.md` (or `CLAUDE.md`):
+Add one line to your project's `AGENTS.md` (or `CLAUDE.md`). `npx @ts-pf/contract` (the `ts-pf-init` bin, run in a project that has it installed) does it for you: it appends the line to `AGENTS.md`, else `CLAUDE.md`, else creates `AGENTS.md`, and re-running it changes nothing (`--dry-run` previews, `--file <path>` picks the file; Claude Code reads only `CLAUDE.md`, so use `--file CLAUDE.md` if you keep both, and in a monorepo run it where `node_modules` is, or adjust the path). Or paste it:
 
 ```md
 This project uses ts-pf. Before touching contracts, servers, clients, codecs or MCP tools, read `node_modules/@ts-pf/contract/agent/ts-pf.md`.
 ```
 
-The files are plain markdown read by path, so there is no install step, no postinstall script, and no extra tool; `npm update` updates them with the code. Without a `node_modules` folder (pnpm or Yarn PnP) read the same files from [`packages/<pkg>/agent/`](packages) in this repo at your installed tag.
+The files are plain markdown read by path, so there is no install step, no postinstall script, and no required tool; `npm update` updates them with the code. Without a `node_modules` folder (pnpm or Yarn PnP) read the same files from [`packages/<pkg>/agent/`](packages) in this repo at your installed tag, or from the docs site, which serves the latest copy and an [`llms.txt`](https://crobinson42.github.io/ts-pf/llms.txt) index.
 
 Tools that sync skills from `node_modules` (`npx skills experimental_sync`) can also pick up the one stub skill `ts-pf` that `@ts-pf/contract` ships; it only points at the same entry file. Never put a sync on `@ts-pf/*`'s `postinstall`. Index of every agent doc: [`skills/README.md`](skills/README.md) (not published, not an authoring home). Do not add a published `@ts-pf/skills` package.
 

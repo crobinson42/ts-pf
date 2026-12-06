@@ -31,6 +31,9 @@
   },
   "type": "module",
   "sideEffects": false,
+  "bin": {
+    "ts-pf-init": "./dist/init.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

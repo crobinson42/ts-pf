@@ -17,3 +17,5 @@ site/src/content/docs/guides/
 site/src/content/docs/getting-started.md
 site/src/content/docs/tutorial.md
 site/src/content/docs/protocol.md
+site/public/llms.txt
+site/public/packages/
