@@ -2,7 +2,7 @@
 
 Index only. Agent docs live next to the package they describe so they version with that package, and ship in the npm tarball under `agent/`. A consumer's agent reads them from `node_modules/@ts-pf/<pkg>/agent/<pkg>.md`. Do not put `SKILL.md` files here.
 
-Entry point: `@ts-pf/contract` ships `agent/ts-pf.md` (happy path plus a catalog of every package, including ones the app has not installed). The app's `AGENTS.md` / `CLAUDE.md` carries one line pointing at it. `@ts-pf/contract` also ships one stub skill, `ts-pf`, for tools that sync skills; it only points at the entry file. Uninstalled opt-in packages are discovered from the catalog, then `npm i @ts-pf/<pkg>@^<major>` (`<major>` = the installed `@ts-pf/contract` major) and read the package's file.
+Entry point: `@ts-pf/contract` ships `agent/ts-pf.md` (happy path plus a catalog of every package, including ones the app has not installed). The app's `AGENTS.md` / `CLAUDE.md` carries one line pointing at it (`npx @ts-pf/contract`, the `@ts-pf/contract` bin, adds it). The docs site serves the latest copies and an `llms.txt` index for installs without `node_modules`. `@ts-pf/contract` also ships one stub skill, `ts-pf`, for tools that sync skills; it only points at the entry file. Uninstalled opt-in packages are discovered from the catalog, then `npm i @ts-pf/<pkg>@^<major>` (`<major>` = the installed `@ts-pf/contract` major) and read the package's file.
 
 | Doc | Path | Job |
 |---|---|---|

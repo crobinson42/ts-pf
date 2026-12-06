@@ -11,7 +11,7 @@ Keep every `@ts-pf/*` package on the same major (they release together on one ve
 1. `ls node_modules/@ts-pf` lists what is installed.
 2. Before you touch a package's API, read `node_modules/@ts-pf/<pkg>/agent/<pkg>.md` (for `server-http`: `node_modules/@ts-pf/server-http/agent/server-http.md`). It matches the installed version.
 3. If the task needs a package that is **not** installed, find it in the catalog, run `npm i @ts-pf/<pkg>@^<major>` (`<major>` = the installed `@ts-pf/contract` major), then read its file. Do not invent an API from a package name. Do not assume an opt-in package is already a dependency, and do not import one because this catalog mentioned it.
-4. Without `node_modules` (pnpm PnP, Yarn PnP): read the same file from the package's repo folder, `packages/<pkg>/agent/<pkg>.md` in `github.com/crobinson42/ts-pf` at the installed tag.
+4. Without `node_modules` (pnpm PnP, Yarn PnP): read the same file from the package's repo folder, `packages/<pkg>/agent/<pkg>.md` in `github.com/crobinson42/ts-pf` at the installed tag, or the latest copies listed at `https://crobinson42.github.io/ts-pf/llms.txt`.
 
 ## Do
 

@@ -1,7 +1,9 @@
 // Published @ts-pf/* packages must export dist. npm does not rewrite
 // publishConfig.exports into the packed package.json — putting src there
 // ships a tarball that cannot be imported. Every tarball must also carry
-// LICENSE (a copy of the root file; npm packs it regardless of `files`).
+// LICENSE (a copy of the root file; npm packs it regardless of `files`), its
+// consumer agent doc agent/<pkg>.md, and every `bin` target. Only contract may
+// ship skills/ (the `ts-pf` stub).
 import { execFileSync } from 'node:child_process'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -147,6 +149,32 @@ if (errors.length === 0) {
       }
       if (!files.includes('package/LICENSE')) {
         errors.push(`${dir}: packed tarball missing package/LICENSE`)
+      }
+      if (!files.includes(`package/agent/${dir}.md`)) {
+        errors.push(`${dir}: packed tarball missing package/agent/${dir}.md`)
+      }
+      const shipsSkills = files.some((file) =>
+        file.startsWith('package/skills/'),
+      )
+      if (shipsSkills && dir !== 'contract') {
+        errors.push(
+          `${dir}: packed tarball includes skills/ (only contract ships the ts-pf stub)`,
+        )
+      }
+      if (
+        dir === 'contract' &&
+        !files.includes('package/skills/ts-pf/SKILL.md')
+      ) {
+        errors.push(
+          'contract: packed tarball missing package/skills/ts-pf/SKILL.md',
+        )
+      }
+      const bins =
+        typeof pkg.bin === 'string' ? [pkg.bin] : Object.values(pkg.bin ?? {})
+      for (const target of bins) {
+        if (!files.includes(`package/${target.replace(/^\.\//, '')}`)) {
+          errors.push(`${dir}: packed tarball missing bin target ${target}`)
+        }
       }
       let packed
       try {
