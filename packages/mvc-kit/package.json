@@ -57,7 +57,7 @@
   "devDependencies": {
     "@ts-pf/client": "^1.4.0",
     "@ts-pf/server": "^1.4.0",
-    "mvc-kit": "^4.9.0",
+    "mvc-kit": "^4.11.1",
     "zod": "^4.0.0"
   }
 }
