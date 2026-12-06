@@ -58,7 +58,7 @@
     "@ts-pf/client": "^1.4.0",
     "@ts-pf/contract": "^1.4.0",
     "@ts-pf/stream": "^1.4.0",
-    "@types/node": "^22.15.0",
+    "@types/node": "^22.20.7",
     "typebox": "^1.4.6",
     "typescript": "^6.0.3",
     "zod": "^4.0.0"
