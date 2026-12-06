@@ -29,4 +29,4 @@ cd examples/hello && npm run dev  # hello only: POST http://127.0.0.1:8787/rpc/p
 
 Implemented routers are named `app`. Clients do not import `@ts-pf/server`. `hello/src/serve.ts` is an example-local `node:http` bridge, not a published adapter.
 
-Each `@ts-pf/*` package ships a consumer agent skill under `skills/`. After install: `npx skills experimental_sync -y`.
+Each `@ts-pf/*` package ships agent docs under `agent/` (`node_modules/@ts-pf/<pkg>/agent/<pkg>.md` once installed). Start at `node_modules/@ts-pf/contract/agent/ts-pf.md`.

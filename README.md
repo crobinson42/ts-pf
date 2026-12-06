@@ -60,15 +60,19 @@ Prose for humans, between this README and the wire spec. Index: [`docs/README.md
 - [Testing](docs/testing.md): in-process tests through a `fetch` stub or `createLocalClient`; declared errors, middleware, streams.
 - [Coming from tRPC / oRPC](docs/coming-from-trpc-orpc.md): name mapping and what is different.
 
-## Agent skills
+## Agent docs
 
-Each `@ts-pf/*` package ships `skills/ts-pf-<name>/`. `@ts-pf/contract` also ships the hub catalog `ts-pf-app` (Fetch happy path plus opt-in capabilities the app has not installed yet). Sync copies skills from **installed** packages. After install or `npm update`:
+Each `@ts-pf/*` package ships `agent/<name>.md` in its npm tarball: the `Do` / `API` / `Pair with` / `Don't` cheat sheet for the version you installed. `@ts-pf/contract` also ships the entry file `agent/ts-pf.md`: the Fetch happy path and a catalog of every `@ts-pf/*` package, including the opt-in ones your app has not installed yet, so an agent can propose the right package instead of inventing an API.
 
-```sh
-npx skills experimental_sync -y
+Add one line to your project's `AGENTS.md` (or `CLAUDE.md`):
+
+```md
+This project uses ts-pf. Before touching contracts, servers, clients, codecs or MCP tools, read `node_modules/@ts-pf/contract/agent/ts-pf.md`.
 ```
 
-That links the skills into the project's agent skill dirs. Put the command on the **app** `postinstall` if you want it automatic — never on `@ts-pf/*`. Index of every consumer skill: [`skills/README.md`](skills/README.md) (not published, not an authoring home). Do not add a published `@ts-pf/skills` package.
+The files are plain markdown read by path, so there is no install step, no postinstall script, and no extra tool; `npm update` updates them with the code. Without a `node_modules` folder (pnpm or Yarn PnP) read the same files from [`packages/<pkg>/agent/`](packages) in this repo at your installed tag.
+
+Tools that sync skills from `node_modules` (`npx skills experimental_sync`) can also pick up the one stub skill `ts-pf` that `@ts-pf/contract` ships; it only points at the same entry file. Never put a sync on `@ts-pf/*`'s `postinstall`. Index of every agent doc: [`skills/README.md`](skills/README.md) (not published, not an authoring home). Do not add a published `@ts-pf/skills` package.
 
 ## Contract
 
@@ -516,6 +520,6 @@ npm install
 npm run lint && npm run lint:root && npm run check:skills && npm run check:deps && npm run type-check && npm test && npm run build && npm run check:exports && npm run check:snippets
 ```
 
-A public API / name / happy-path change updates `packages/<pkg>/skills/ts-pf-<pkg>/SKILL.md` and that package's `README.md` in the same PR (`npm run check:skills` asserts every skill `API` symbol is named in the README; `npm run check:snippets` type-checks the fenced `ts` blocks). Opt-in happy-path changes also update the matching snippet on `ts-pf-app`.
+A public API / name / happy-path change updates `packages/<pkg>/agent/<pkg>.md` and that package's `README.md` in the same PR (`npm run check:skills` asserts every agent-doc `API` symbol is named in the README; `npm run check:snippets` type-checks the fenced `ts` blocks). Opt-in happy-path changes also update the matching snippet in `packages/contract/agent/ts-pf/opt-in.md`.
 
 Releases use [Changesets](https://github.com/changesets/changesets) (`latest` on npm). See [`.changeset/README.md`](.changeset/README.md). A PR that changes a published `packages/*` package must include a changeset (`npx changeset`).

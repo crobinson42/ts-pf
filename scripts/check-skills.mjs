@@ -1,15 +1,22 @@
-// Every published @ts-pf/* package must ship skills/ts-pf-<pkg>/SKILL.md
-// (contract also ships ts-pf-app). "files" must include "skills".
+// Consumer agent docs. Every published @ts-pf/* package ships
+// agent/<pkg>.md (read from node_modules/@ts-pf/<pkg>/agent/<pkg>.md);
+// "files" must include "agent". @ts-pf/contract also ships the entry file
+// agent/ts-pf.md (catalog + happy path), its agent/ts-pf/*.md references, and
+// the single stub skill skills/ts-pf/SKILL.md. No other SKILL.md ships.
 // package.json keywords must include the shared family terms.
-// ts-pf-app description must name every opt-in (non-core) package.
-// skills/README.md must list every published package skill path.
-// Every symbol a ts-pf-<pkg> skill lists under "## API" must be named in that
-// package's README (README = narrative + install + one snippet; SKILL = Do /
-// API / Pair with / Don't; the two surfaces must not drift).
-// Code, skills, READMEs, and examples must not use oRPC names
+// The entry file must list every published package in its catalog, stay under
+// a size ceiling, and every node_modules/@ts-pf/<pkg>/agent/... path (and
+// relative .md link) in the agent docs must resolve to a real file.
+// The stub description must be a quoted YAML scalar naming every opt-in package.
+// skills/README.md must list every agent doc path.
+// Every symbol an agent doc lists under "## API" must be named in that
+// package's README (README = narrative + install + one snippet; agent doc =
+// Do / API / Pair with / Don't; the two surfaces must not drift).
+// Code, agent docs, READMEs, and examples must not use oRPC names
 // (.agents/rules.md "Public names").
+import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -17,7 +24,7 @@ const packagesDir = join(root, 'packages')
 const errors = []
 
 // Core packages are the default install; everything else published under
-// packages/ is an opt-in capability the hub must name. message-server /
+// packages/ is an opt-in capability the entry-file catalog must name. message-server /
 // message-client are named by their family token "message".
 const CORE = new Set([
   'contract',
@@ -43,9 +50,13 @@ const BANNED_WORDS = [
 ]
 const BANNED = new RegExp(`\\b(?:${BANNED_WORDS.join('|')})\\b|\\bsafe\\(`, 'g')
 const BANNED_CODE_ONLY = /\b(?:oc|os)\./g
-const HUB_REL = 'packages/contract/skills/ts-pf-app/SKILL.md'
+const HUB_REL = 'packages/contract/agent/ts-pf.md'
+const STUB_REL = 'contract/skills/ts-pf/SKILL.md'
+// The entry file is read on every ts-pf task; past this it costs more than the
+// twenty skill descriptions it replaced did.
+const HUB_MAX_BYTES = 9000
 // Prose may forbid a name: "No `mergeRouters`", a `## Don't` /
-// `## Anti-patterns` section, or the hub's Use / Not table rows.
+// `## Anti-patterns` section, or the entry file's Use / Not table rows.
 const NEGATED = /\b(?:no|not|never)\s+`?(?:[\w*]+`?\s*\/\s*`?)*$/i
 const DONT_HEADING = /^#+\s*(?:don'?t|anti-patterns?)\b/i
 
@@ -87,8 +98,40 @@ function parseFrontmatter(text) {
   }
 }
 
-async function checkSkill(pkgDir, skillName) {
-  const rel = `${pkgDir}/skills/${skillName}/SKILL.md`
+async function checkStub() {
+  let body
+  try {
+    body = await readFile(join(packagesDir, STUB_REL), 'utf8')
+  } catch {
+    errors.push(`missing ${STUB_REL}`)
+    return
+  }
+  const frontmatter = parseFrontmatter(body)
+  if (!frontmatter) {
+    errors.push(`${STUB_REL}: missing YAML frontmatter`)
+    return
+  }
+  if (frontmatter.name !== 'ts-pf') {
+    errors.push(`${STUB_REL}: name "${frontmatter.name}" !== "ts-pf"`)
+  }
+  if (!frontmatter.hasDescription) {
+    errors.push(`${STUB_REL}: missing description`)
+  }
+  if (frontmatter.descriptionNeedsQuotes) {
+    errors.push(
+      `${STUB_REL}: description contains ":" and must be a quoted YAML scalar (npx skills experimental_sync)`,
+    )
+  }
+  if (!body.includes('node_modules/@ts-pf/contract/agent/ts-pf.md')) {
+    errors.push(
+      `${STUB_REL}: body must point at node_modules/@ts-pf/contract/agent/ts-pf.md`,
+    )
+  }
+  return frontmatter
+}
+
+async function checkAgentDoc(pkgDir) {
+  const rel = `${pkgDir}/agent/${pkgDir}.md`
   let body
   try {
     body = await readFile(join(packagesDir, rel), 'utf8')
@@ -96,21 +139,13 @@ async function checkSkill(pkgDir, skillName) {
     errors.push(`missing ${rel}`)
     return
   }
-  const frontmatter = parseFrontmatter(body)
-  if (!frontmatter) {
-    errors.push(`${rel}: missing YAML frontmatter`)
-    return
-  }
-  if (frontmatter.name !== skillName) {
-    errors.push(`${rel}: name "${frontmatter.name}" !== "${skillName}"`)
-  }
-  if (!frontmatter.hasDescription) {
-    errors.push(`${rel}: missing description`)
-  }
-  if (frontmatter.descriptionNeedsQuotes) {
+  if (/^---\r?\n/.test(body)) {
     errors.push(
-      `${rel}: description contains ":" and must be a quoted YAML scalar (npx skills experimental_sync)`,
+      `${rel}: must not have YAML frontmatter (agent docs are not skills)`,
     )
+  }
+  if (!body.startsWith(`# @ts-pf/${pkgDir}\n`)) {
+    errors.push(`${rel}: first line must be "# @ts-pf/${pkgDir}"`)
   }
 }
 
@@ -132,8 +167,18 @@ for (const entry of entries) {
   checked += 1
 
   const files = pkg.files ?? []
-  if (!files.includes('skills')) {
-    errors.push(`${entry.name}: package.json files must include "skills"`)
+  if (!files.includes('agent')) {
+    errors.push(`${entry.name}: package.json files must include "agent"`)
+  }
+  if (entry.name === 'contract' && !files.includes('skills')) {
+    errors.push(
+      'contract: package.json files must include "skills" (the ts-pf stub)',
+    )
+  }
+  if (entry.name !== 'contract' && files.includes('skills')) {
+    errors.push(
+      `${entry.name}: package.json files must not include "skills" (only contract ships the stub)`,
+    )
   }
 
   const requiredKeywords = [
@@ -160,33 +205,90 @@ for (const entry of entries) {
     }
   }
 
-  const skillName = `ts-pf-${entry.name}`
-  await checkSkill(entry.name, skillName)
-  if (entry.name === 'contract') {
-    await checkSkill(entry.name, 'ts-pf-app')
-  }
+  await checkAgentDoc(entry.name)
 }
 
-const hubRel = 'contract/skills/ts-pf-app/SKILL.md'
-try {
-  const hub = await readFile(join(packagesDir, hubRel), 'utf8')
-  const frontmatter = parseFrontmatter(hub)
-  const haystack = (frontmatter?.description ?? '').toLowerCase()
-  const requiredTokens = new Set()
-  for (const name of published) {
-    if (CORE.has(name)) continue
-    const family = name.replace(/-(?:server|client)$/, '')
-    requiredTokens.add(published.includes(family) ? family : name)
-  }
+const stub = await checkStub()
+
+const requiredTokens = new Set()
+for (const name of published) {
+  if (CORE.has(name)) continue
+  const family = name.replace(/-(?:server|client)$/, '')
+  requiredTokens.add(published.includes(family) ? family : name)
+}
+
+if (stub) {
+  const haystack = (stub.description ?? '').toLowerCase()
   for (const token of [...requiredTokens].sort()) {
     if (!haystack.includes(token)) {
       errors.push(
-        `${hubRel}: description must mention "${token}" (capability catalog)`,
+        `${STUB_REL}: description must mention "${token}" (opt-in package)`,
       )
     }
   }
+}
+
+// Entry file: one catalog row per published package and a size ceiling.
+let hub
+try {
+  hub = await readFile(join(root, HUB_REL), 'utf8')
 } catch {
-  errors.push(`missing ${hubRel}`)
+  errors.push(`missing ${HUB_REL}`)
+}
+if (hub !== undefined) {
+  if (Buffer.byteLength(hub) > HUB_MAX_BYTES) {
+    errors.push(
+      `${HUB_REL}: ${Buffer.byteLength(hub)} bytes exceeds the ${HUB_MAX_BYTES} byte ceiling (move detail into agent/ts-pf/*.md)`,
+    )
+  }
+  const rows = hub.split('\n').filter((line) => /^\|/.test(line))
+  for (const name of published) {
+    const cell = new RegExp(`\`@ts-pf/${name}\`(?![\\w/-])`)
+    if (!rows.some((row) => cell.test(row))) {
+      errors.push(
+        `${HUB_REL}: catalog table must have a row naming \`@ts-pf/${name}\``,
+      )
+    }
+  }
+}
+
+const NODE_MODULES_PATH =
+  /node_modules\/@ts-pf\/([\w-]+)\/agent\/([\w./-]+\.md)/g
+const MD_LINK = /\]\(([^)#\s]+\.md)(?:#[^)]*)?\)/g
+// Every node_modules path and relative .md link in any agent doc must resolve
+// (a typo here sends a consumer's agent to a file that does not exist).
+for (const name of published) {
+  for (const path of await walk(join(packagesDir, name, 'agent'))) {
+    if (!path.endsWith('.md')) continue
+    const rel = relative(root, path)
+    const text = await readFile(path, 'utf8')
+    for (const [match, pkg, file] of text.matchAll(NODE_MODULES_PATH)) {
+      if (!existsSync(join(packagesDir, pkg, 'agent', file))) {
+        errors.push(`${rel}: ${match} does not exist in packages/${pkg}/agent/`)
+      }
+    }
+    for (const [, target] of text.matchAll(MD_LINK)) {
+      if (/^https?:/.test(target)) continue
+      if (!existsSync(resolve(dirname(path), target))) {
+        errors.push(`${rel}: link ${target} does not resolve`)
+      }
+    }
+  }
+}
+
+// Only contract ships a SKILL.md, and only the ts-pf stub: the per-package
+// skills were folded into agent/<pkg>.md.
+for (const name of published) {
+  for (const path of await walk(join(packagesDir, name))) {
+    if (
+      path.endsWith('/SKILL.md') &&
+      relative(packagesDir, path) !== STUB_REL
+    ) {
+      errors.push(
+        `packages/${relative(packagesDir, path)}: only ${STUB_REL} may ship (agent docs live in agent/<pkg>.md)`,
+      )
+    }
+  }
 }
 
 async function walk(dir, out = []) {
@@ -209,6 +311,7 @@ async function bannedNameTargets() {
   const files = [join(root, 'README.md')]
   for (const name of published) {
     await walk(join(packagesDir, name, 'src'), files)
+    await walk(join(packagesDir, name, 'agent'), files)
     await walk(join(packagesDir, name, 'skills'), files)
   }
   for (const path of await walk(join(root, 'examples'))) {
@@ -260,14 +363,14 @@ function apiSymbols(skill) {
 }
 
 for (const name of published) {
-  const skillRel = `${name}/skills/ts-pf-${name}/SKILL.md`
+  const skillRel = `${name}/agent/${name}.md`
   let skill
   let readme
   try {
     skill = await readFile(join(packagesDir, skillRel), 'utf8')
     readme = await readFile(join(packagesDir, name, 'README.md'), 'utf8')
   } catch {
-    if (skill === undefined) continue // reported by checkSkill
+    if (skill === undefined) continue // reported by checkAgentDoc
     errors.push(`${name}: missing README.md`)
     continue
   }
@@ -281,7 +384,7 @@ for (const name of published) {
     const mentioned = new RegExp(`(?<![\\w$])${escaped}(?![\\w$])`).test(readme)
     if (!mentioned) {
       errors.push(
-        `${name}: README.md does not mention ${symbol} (listed in SKILL API)`,
+        `${name}: README.md does not mention ${symbol} (listed in agent doc API)`,
       )
     }
   }
@@ -291,14 +394,17 @@ const indexRel = 'skills/README.md'
 const skillsDir = join(root, 'skills')
 try {
   const index = await readFile(join(root, indexRel), 'utf8')
-  if (!index.includes('packages/contract/skills/ts-pf-app/')) {
-    errors.push(`${indexRel}: must list packages/contract/skills/ts-pf-app/`)
-  }
   for (const name of published) {
-    const path = `packages/${name}/skills/ts-pf-${name}/`
+    const path = `packages/${name}/agent/${name}.md`
     if (!index.includes(path)) {
       errors.push(`${indexRel}: must list ${path}`)
     }
+  }
+  if (!index.includes('packages/contract/agent/ts-pf.md')) {
+    errors.push(`${indexRel}: must list packages/contract/agent/ts-pf.md`)
+  }
+  if (!index.includes('packages/contract/skills/ts-pf/')) {
+    errors.push(`${indexRel}: must list packages/contract/skills/ts-pf/`)
   }
   const stack = [skillsDir]
   while (stack.length > 0) {

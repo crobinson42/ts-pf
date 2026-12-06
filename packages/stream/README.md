@@ -2,7 +2,7 @@
 
 Opt-in codecs for root `AsyncIterable` input and output. JSON calls stay JSON. `StreamCodec` frames streams as `application/jsonl` (one existing RPC envelope per line); `SseCodec` frames stream **output** as `text/event-stream`.
 
-Agent skill: [`skills/ts-pf-stream/`](skills/ts-pf-stream/). Sync with `npx skills experimental_sync -y`.
+Agent docs: [`agent/stream.md`](agent/stream.md) (ships in the package: `node_modules/@ts-pf/stream/agent/stream.md`).
 
 ```ts
 import { procedure } from '@ts-pf/contract'

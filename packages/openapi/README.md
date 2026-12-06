@@ -2,7 +2,7 @@
 
 Project a `@ts-pf/docs` `catalog()` into an **OpenAPI 3.1** document that describes the existing POST JSON RPC.
 
-Agent skill: [`skills/ts-pf-openapi/`](skills/ts-pf-openapi/). Sync with `npx skills experimental_sync -y`.
+Agent docs: [`agent/openapi.md`](agent/openapi.md) (ships in the package: `node_modules/@ts-pf/openapi/agent/openapi.md`).
 
 The catalog is the portable spec. This package is the **polyglot** export. For a TypeScript client in another repo, use [`@ts-pf/codegen`](../codegen) (`emit` → `createClient<Contract>`), not OpenAPI-TS.
 

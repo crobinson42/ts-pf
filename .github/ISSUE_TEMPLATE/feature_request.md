@@ -12,7 +12,7 @@ assignees: ''
 
 ## Proposal
 
-<!-- API sketch. Name the package it belongs in; see the "How to add things" table in .agents/skills/ts-pf/SKILL.md and the locks in .agents/rules.md. -->
+<!-- API sketch. Name the package it belongs in; see the "How to add things" table in .agents/skills/ts-pf-library/SKILL.md and the locks in .agents/rules.md. -->
 
 ```ts
 

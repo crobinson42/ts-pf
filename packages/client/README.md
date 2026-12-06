@@ -66,6 +66,6 @@ Happy path with the matching server: [root README](https://github.com/crobinson4
 - `RetryPlugin`, `DedupePlugin`, `CachePlugin`, `applyPlugins`, `CallPlugin`, `CallInterceptor`
 - `onStart` / `onSuccess` / `onError` / `onFinish`
 
-## Agent skills
+## Agent docs
 
-This package ships [`ts-pf-client`](https://github.com/crobinson42/ts-pf/blob/main/packages/client/skills/ts-pf-client/SKILL.md). Sync with `npx skills experimental_sync -y`.
+This package ships [`agent/client.md`](https://github.com/crobinson42/ts-pf/blob/main/packages/client/agent/client.md) (`node_modules/@ts-pf/client/agent/client.md`).

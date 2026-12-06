@@ -1,5 +1,5 @@
 // Type-check every fenced ```ts / ```typescript block in the consumer docs
-// (README.md, docs/**/*.md, packages/*/README.md, packages/*/skills/**/SKILL.md,
+// (README.md, docs/**/*.md, packages/*/README.md, packages/*/agent/**/*.md,
 // examples/**/README.md) against the built dist, so a snippet a user pastes
 // compiles under `strict` + NodeNext.
 //
@@ -66,8 +66,8 @@ function sources() {
     const readme = join(root, 'packages', pkg, 'README.md')
     if (existsSync(readme)) files.push(readme)
     files.push(
-      ...walk(join(root, 'packages', pkg, 'skills')).filter((f) =>
-        f.endsWith('SKILL.md'),
+      ...walk(join(root, 'packages', pkg, 'agent')).filter((f) =>
+        f.endsWith('.md'),
       ),
     )
   }

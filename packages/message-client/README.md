@@ -2,7 +2,7 @@
 
 Opt-in `PortLink` / `WsLink` / `StdioLink` / `DuplexLink` for the same `createClient(link)` as `@ts-pf/client-http` `FetchLink`.
 
-Agent skill: [`skills/ts-pf-message-client/`](skills/ts-pf-message-client/). Sync with `npx skills experimental_sync -y`.
+Agent docs: [`agent/message-client.md`](agent/message-client.md) (ships in the package: `node_modules/@ts-pf/message-client/agent/message-client.md`).
 
 ```ts
 import { createClient, RetryPlugin } from '@ts-pf/client'

@@ -4,7 +4,7 @@ ts-pf is a contract-first TypeScript RPC library published as 20 `@ts-pf/*` pack
 
 - **Rules** (what the packages may and may not do, public names, locks): [`.agents/rules.md`](.agents/rules.md). It is authoritative; when this file and the rules disagree, the rules win.
 - **Why each rule exists**: [`DECISIONS.md`](DECISIONS.md). Read it before proposing to change a lock.
-- **Architecture map and "how to add things"**: [`.agents/skills/ts-pf/SKILL.md`](.agents/skills/ts-pf/SKILL.md).
+- **Architecture map and "how to add things"**: [`.agents/skills/ts-pf-library/SKILL.md`](.agents/skills/ts-pf-library/SKILL.md).
 - **Wire format**: [`packages/protocol/PROTOCOL.md`](packages/protocol/PROTOCOL.md).
 - **User guides** (tutorial, concepts, errors, evolution, clients in other languages, testing, migration): [`docs/README.md`](docs/README.md). Their `ts` blocks are covered by `check:snippets`. The Starlight site ([`site/`](site/README.md)) copies these files and every published package README at build time; do not edit the generated copies.
 - **Security reports**: [`SECURITY.md`](SECURITY.md), not an issue.
@@ -41,13 +41,13 @@ npm run lint && npm run lint:root && npm run check:skills && npm run check:deps 
 | Step | What it enforces |
 |---|---|
 | `lint`, `lint:root` | Biome, warnings are errors; `lint:root` covers `scripts/` and the root configs |
-| `check:skills` | every published package ships `skills/ts-pf-<pkg>/SKILL.md` with frontmatter, `files` includes `skills`, npm `keywords`, the hub skill names every opt-in package, `skills/README.md` indexes every skill, no oRPC names in code or docs, and every symbol a skill lists under `## API` is named in that package's README |
+| `check:skills` | every published package ships `agent/<pkg>.md` (no frontmatter) and `files` includes `agent`; only `contract` ships a `SKILL.md` (the `ts-pf` stub); npm `keywords`; the entry file `agent/ts-pf.md` has a catalog row per package, stays under its size ceiling, and every `node_modules/@ts-pf/<pkg>/agent/...` path and relative link in agent docs resolves; `skills/README.md` indexes every agent doc; no oRPC names in code or docs; and every symbol an agent doc lists under `## API` is named in that package's README |
 | `check:deps` | the `@ts-pf/*` dependency DAG from `.agents/rules.md` ("Packages"), in `package.json` and in `src` / `tests` imports; no cycles; published packages declare internal `@ts-pf/*` deps (dependencies, peer, optional, dev) as `^<current workspace version>`; `.changeset/config.json` `fixed` is one group listing exactly the published packages |
 | `type-check` | `tsc --noEmit` per package, including `tests/*.test-d.ts` |
 | `test` | Vitest per package and per example (examples are smoke tests) |
 | `build` | `dist` for every package |
 | `check:exports` | `exports` point at `dist`, `publishConfig` is `access` only, the packed tarball carries `LICENSE` and every export target |
-| `check:snippets` | every fenced `ts` block in `README.md`, `docs/**/*.md`, `packages/*/README.md`, `packages/*/skills/**/SKILL.md`, and `examples/**/README.md` compiles under `strict` + NodeNext against `dist` (needs a build). Flags: `ts no-check` for prose fragments, `ts bundler` for Vite / Astro / mvc-kit blocks |
+| `check:snippets` | every fenced `ts` block in `README.md`, `docs/**/*.md`, `packages/*/README.md`, `packages/*/agent/**/*.md`, and `examples/**/README.md` compiles under `strict` + NodeNext against `dist` (needs a build). Flags: `ts no-check` for prose fragments, `ts bundler` for Vite / Astro / mvc-kit blocks |
 
 CI runs the same chain on Node 22 and 24, plus `changeset status` on pull requests and `mcp-sdk-floor` (the `@ts-pf/mcp` package and example on the lowest supported `@modelcontextprotocol/server`).
 
@@ -60,7 +60,7 @@ CI runs the same chain on Node 22 and 24, plus `changeset status` on pull reques
 1. **Find the owner.** The "Owns" table in `.agents/rules.md` and the file map in the internal skill say which package a change belongs in. A new pipe (another transport) is a `Duplex` adapter bound with `DuplexHandler` / `DuplexLink` from the message packages, or a new adapter package that calls `runProcedure` / implements `Link`; a new paradigm (REST, GraphQL) is a projection like `@ts-pf/openapi`. Neither touches `createImplementer`, middleware, or `createClient`.
 2. **Respect the DAG.** `scripts/check-deps.mjs` encodes it. A new edge is a `.agents/rules.md` change and a `check-deps.mjs` change in the same PR, with the reason in `DECISIONS.md`.
 3. **Use the public names.** The "Public names" table lists the oRPC names that must not come back. `check:skills` greps for them.
-4. **Keep docs in the same PR.** A public API, name, or happy-path change updates `packages/<pkg>/skills/ts-pf-<pkg>/SKILL.md` and that package's `README.md`. If the change is an opt-in happy path, also update the matching snippet in the hub skill `packages/contract/skills/ts-pf-app/SKILL.md`. The README is narrative plus install plus one snippet; the skill is `Do` / `API` / `Pair with` / `Don't`, and `check:skills` asserts every `API` symbol appears in the README. That README is also the package's page on the docs site (`site/` generates it; a published package without a README fails the site build). Do not add a hand-written Starlight page for a package.
+4. **Keep docs in the same PR.** A public API, name, or happy-path change updates `packages/<pkg>/agent/<pkg>.md` and that package's `README.md`. If the change is an opt-in happy path, also update the matching snippet in `packages/contract/agent/ts-pf/opt-in.md`. The README is narrative plus install plus one snippet; the agent doc is `Do` / `API` / `Pair with` / `Don't`, and `check:skills` asserts every `API` symbol appears in the README. That README is also the package's page on the docs site (`site/` generates it; a published package without a README fails the site build). Do not add a hand-written Starlight page for a package.
 5. **Wire changes update `PROTOCOL.md`**, the language-neutral fixtures in `packages/protocol/conformance/` (a new revision bumps each file's `revision`; the TypeScript clients replay them in `tests/conformance.test.ts`), and the conformance tests listed in the internal skill's review checklist. Additive-looking changes still need a design note; the v1 handshake has no extension point.
 6. **Tests.** Vitest for behaviour; `expectTypeOf` plus `@ts-expect-error` in `tests/*.test-d.ts` for types.
 
@@ -72,11 +72,11 @@ Every PR that changes a published `packages/*` package includes a changeset. Run
 npx changeset
 ```
 
-Pick the packages, the bump (`patch` / `minor` / `major`), and write the summary as a changelog entry a consumer will read. Anything under `packages/<pkg>/` counts as a package change, including its `README.md` and `skills/` (both ship in the tarball, and CI's `changeset status` fails without a changeset); root docs, `site/`, `scripts/`, and examples do not. A change under `packages/` that ships nothing (tests, devDependencies) still needs one: `npx changeset add --empty` satisfies `changeset status` without a release. Do not run `changeset pre enter` and do not add `.changeset/pre.json`.
+Pick the packages, the bump (`patch` / `minor` / `major`), and write the summary as a changelog entry a consumer will read. Anything under `packages/<pkg>/` counts as a package change, including its `README.md` and `agent/` (and `skills/` on `contract`; all ship in the tarball, and CI's `changeset status` fails without a changeset); root docs, `site/`, `scripts/`, and examples do not. A change under `packages/` that ships nothing (tests, devDependencies) still needs one: `npx changeset add --empty` satisfies `changeset status` without a release. Do not run `changeset pre enter` and do not add `.changeset/pre.json`.
 
 ### Adding a package
 
-The checklist for a new published package (`package.json` fields, `LICENSE`, skill, tsconfigs, `vitest.config.ts`, `skills/README.md` row, `scripts/check-deps.mjs` `PROD` entry, caret internal `@ts-pf/*` ranges (`^<current version>`), `.changeset/config.json` `fixed` group entry, changeset) is the "Code" section of `.agents/rules.md`; `check:exports`, `check:skills`, and `check:deps` fail on omissions. New examples follow the "Examples" section there and are appended to `.changeset/config.json` `ignore`. `@ts-pf/site` is ignored too.
+The checklist for a new published package (`package.json` fields, `LICENSE`, `agent/<pkg>.md`, tsconfigs, `vitest.config.ts`, `skills/README.md` row, `scripts/check-deps.mjs` `PROD` entry, caret internal `@ts-pf/*` ranges (`^<current version>`), `.changeset/config.json` `fixed` group entry, changeset) is the "Code" section of `.agents/rules.md`; `check:exports`, `check:skills`, and `check:deps` fail on omissions. New examples follow the "Examples" section there and are appended to `.changeset/config.json` `ignore`. `@ts-pf/site` is ignored too.
 
 ## Examples
 
@@ -113,4 +113,4 @@ npm run changeset:publish                        # only from a trusted-publishin
 
 ## Pull requests
 
-The PR template carries the checklist. In short: verify chain green, changeset for package changes, skill and README updated with the API, rationale in `DECISIONS.md` for any lock you add or change, conventional-commit style messages (`feat(server): …`, `fix(client-http): …`, `docs: …`, `chore: …`).
+The PR template carries the checklist. In short: verify chain green, changeset for package changes, agent doc and README updated with the API, rationale in `DECISIONS.md` for any lock you add or change, conventional-commit style messages (`feat(server): …`, `fix(client-http): …`, `docs: …`, `chore: …`).

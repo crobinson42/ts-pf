@@ -2,7 +2,7 @@
 
 Opt-in `PortHandler` / `WsHandler` / `StdioHandler` / `DuplexHandler` for the same implemented `app` as `FetchHandler`. Adapters call `lookupProcedure` + `runProcedure`. They are not `HandlerPlugin`s and not a second RPC. Pass call interceptors as `HandlerOptions.interceptors` (from `@ts-pf/server`); do not port HTTP `HandlerPlugin` here.
 
-Agent skill: [`skills/ts-pf-message-server/`](skills/ts-pf-message-server/). Sync with `npx skills experimental_sync -y`.
+Agent docs: [`agent/message-server.md`](agent/message-server.md) (ships in the package: `node_modules/@ts-pf/message-server/agent/message-server.md`).
 
 ```ts
 import { applyPlugins, DedupePlugin } from '@ts-pf/server'

@@ -2,7 +2,7 @@
 
 Print a nested `Contract` `.d.ts` from a `@ts-pf/docs` `catalog()`, and diff two catalogs for breaking changes. The frontend uses today's `createClient<Contract>(link)` — no second runtime, no `as typeof contract`, no `tsc --dts` of the backend.
 
-Agent skill: [`skills/ts-pf-codegen/`](skills/ts-pf-codegen/). Sync with `npx skills experimental_sync -y`. Runnable split-repo app: [`examples/codegen`](../../examples/codegen).
+Agent docs: [`agent/codegen.md`](agent/codegen.md) (ships in the package: `node_modules/@ts-pf/codegen/agent/codegen.md`). Runnable split-repo app: [`examples/codegen`](../../examples/codegen).
 
 Types never come from `fetch()` or `JSON.parse` casts. The catalog is the spec; the `.d.ts` is the TypeScript contract.
 

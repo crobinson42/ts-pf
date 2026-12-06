@@ -1,6 +1,6 @@
 # Errors
 
-How a failure is represented, thrown, sent, and narrowed. The wire shapes here are taken from [`PROTOCOL.md`](../packages/protocol/PROTOCOL.md); the per-transport `status` table is the one in the `ts-pf-client` skill. If this page and either of those disagree, they win.
+How a failure is represented, thrown, sent, and narrowed. The wire shapes here are taken from [`PROTOCOL.md`](../packages/protocol/PROTOCOL.md); the per-transport `status` table is the one in the `@ts-pf/client` agent doc (`packages/client/agent/client.md`). If this page and either of those disagree, they win.
 
 ## `PFError`
 

@@ -58,4 +58,4 @@ Names in the first column are the other library's; the second column is what you
 - **`status` is optional and transport-specific.** The error identity is `code`. `status` is the HTTP status only on a unary Fetch failure; elsewhere it is the declared `ErrorDef.status` (in-process), `0` (local failure), or `undefined`. See [Errors](errors.md#status-per-transport).
 - **One closed set of protocol codes** (`BAD_REQUEST`, `VALIDATION`, `NOT_FOUND`, `METHOD_NOT_ALLOWED`, `PAYLOAD_TOO_LARGE`, `INTERNAL`). Application codes are declared per procedure with `.errors()`; `INTERNAL` never carries a stack or a message from the thrown error.
 
-The surface area is deliberately smaller than either library's. The place to check whether something you rely on exists is each package's `skills/ts-pf-<pkg>/SKILL.md` (`API` section) or the hub skill `packages/contract/skills/ts-pf-app/SKILL.md`.
+The surface area is deliberately smaller than either library's. The place to check whether something you rely on exists is each package's `agent/<pkg>.md` (`API` section) or the entry file `packages/contract/agent/ts-pf.md`.
