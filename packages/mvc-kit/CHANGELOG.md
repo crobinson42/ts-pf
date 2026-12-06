@@ -1,5 +1,13 @@
 # @ts-pf/mvc-kit
 
+## 1.4.0
+
+### Patch Changes
+
+- Updated dependencies [[`1c92c70`](https://github.com/crobinson42/ts-pf/commit/1c92c702bfad3329c38ebbe8846ca0c163b036a6)]:
+  - @ts-pf/contract@1.4.0
+  - @ts-pf/protocol@1.4.0
+
 ## 1.3.0
 
 ### Minor Changes
