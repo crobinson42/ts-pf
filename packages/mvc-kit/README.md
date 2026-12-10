@@ -127,7 +127,9 @@ this.rowForms.forEach((row, i) =>
 
 ## Abort
 
-Pass nothing. `bindClient` injects `host.disposeSignal`. Dispose/unmount aborts the in-flight call. FetchLink maps abort to `PFError { code: 'INTERNAL', local: true, status: 0, cause: AbortError }`. mvc-kit walks `cause` one level and **swallows** it — no error flash.
+Pass nothing. `bindClient` injects `host.disposeSignal`. Dispose/unmount aborts the in-flight call. FetchLink maps abort to `PFError { code: 'INTERNAL', local: true, status: 0, cause: AbortError }`.
+
+With mvc-kit 4.11+, a cut-off call rejects to the caller with an abort error (`isAbortError` also recognizes one `.cause` level), while mvc-kit excludes that abort from the tracked task error — there is no error flash. Older supported mvc-kit versions resolve the cut-off call as `undefined` but keep the same clean task state.
 
 For Pending / offline-kit, pass the provided signal so it wins:
 
