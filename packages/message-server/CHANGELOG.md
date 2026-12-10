@@ -1,5 +1,14 @@
 # @ts-pf/message-server
 
+## 1.4.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/message@1.4.1
+  - @ts-pf/protocol@1.4.1
+  - @ts-pf/server@1.4.1
+
 ## 1.4.0
 
 ### Patch Changes

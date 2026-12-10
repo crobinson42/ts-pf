@@ -1,5 +1,14 @@
 # @ts-pf/mvc-kit
 
+## 1.4.1
+
+### Patch Changes
+
+- [#103](https://github.com/crobinson42/ts-pf/pull/103) [`1426593`](https://github.com/crobinson42/ts-pf/commit/1426593d5fbd8c515b22cb643e8bf830f865dca9) Thanks [@crobinson42](https://github.com/crobinson42)! - Document and test the mvc-kit 4.11+ cut-off abort contract: disposed calls reject to the caller while remaining clear of the tracked task error state.
+- Updated dependencies []:
+  - @ts-pf/contract@1.4.1
+  - @ts-pf/protocol@1.4.1
+
 ## 1.4.0
 
 ### Patch Changes
