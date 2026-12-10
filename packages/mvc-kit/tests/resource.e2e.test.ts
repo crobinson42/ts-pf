@@ -3,7 +3,7 @@ import type { ContractClient } from '@ts-pf/contract'
 import { procedure, router } from '@ts-pf/contract'
 import { PFError } from '@ts-pf/protocol'
 import { createImplementer, createLocalClient } from '@ts-pf/server'
-import { Resource, ViewModel } from 'mvc-kit'
+import { isAbortError, Resource, ViewModel } from 'mvc-kit'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { z } from 'zod'
 import { bindClient } from '../src/bind-client.js'
@@ -166,7 +166,7 @@ describe('bindClient + Resource', () => {
     expect(taskIssues(resource.async.brew)).toEqual([])
   })
 
-  it('swallows FetchLink-shaped abort and does not set async.error', async () => {
+  it('rejects a cut-off FetchLink-shaped abort without setting async.error', async () => {
     const hang = vi.fn((_opts?: { signal?: AbortSignal }) => {
       const signal = _opts?.signal
       return new Promise<Planet[]>((_, reject) => {
@@ -209,7 +209,10 @@ describe('bindClient + Resource', () => {
     resource.init()
     const pending = resource.loadAll()
     resource.dispose()
-    await expect(pending).resolves.toBeUndefined()
+    // mvc-kit >= 4.11 rethrows a cut-off call's abort (walking .cause one
+    // level) to the caller, instead of resolving undefined — while still
+    // swallowing it from mvc-kit's own async tracking below.
+    await expect(pending).rejects.toSatisfy(isAbortError)
     expect(resource.async.loadAll.error).toBe(null)
     expect(resource.async.loadAll.errorCode).toBe(null)
   })

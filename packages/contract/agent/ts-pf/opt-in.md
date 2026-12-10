@@ -116,6 +116,8 @@ if (!result.ok && result.error.code === 'VALIDATION') {
 }
 ```
 
+`bindClient` injects the Resource/ViewModel disposal signal. With mvc-kit 4.11+, disposal makes the cut-off call reject with an abort error, while mvc-kit keeps that abort out of the task's tracked error state; older supported versions resolve it as `undefined` with the same clean state. Read the package agent doc for the full abort and error-classification contract.
+
 ## Astro — `@ts-pf/astro`
 
 ```ts
