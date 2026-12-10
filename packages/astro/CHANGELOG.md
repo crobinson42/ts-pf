@@ -1,5 +1,17 @@
 # @ts-pf/astro
 
+## 1.4.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/client@1.4.1
+  - @ts-pf/client-http@1.4.1
+  - @ts-pf/contract@1.4.1
+  - @ts-pf/protocol@1.4.1
+  - @ts-pf/server@1.4.1
+  - @ts-pf/server-http@1.4.1
+
 ## 1.4.0
 
 ### Patch Changes
