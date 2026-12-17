@@ -1,5 +1,18 @@
 # @ts-pf/astro
 
+## 1.5.1
+
+### Patch Changes
+
+- [#108](https://github.com/crobinson42/ts-pf/pull/108) [`05188ae`](https://github.com/crobinson42/ts-pf/commit/05188ae9f8e40ce65daf485f09e60f525186758c) Thanks [@crobinson42](https://github.com/crobinson42)! - JavaScript source maps embed their sources. The published maps pointed at `../src/*.ts`, which the package does not ship, so Vite warned about missing sources when a consumer built an app that imports ts-pf. This applies to every `@ts-pf/*` package, which share one build config.
+- Updated dependencies []:
+  - @ts-pf/client@1.5.1
+  - @ts-pf/client-http@1.5.1
+  - @ts-pf/contract@1.5.1
+  - @ts-pf/protocol@1.5.1
+  - @ts-pf/server@1.5.1
+  - @ts-pf/server-http@1.5.1
+
 ## 1.5.0
 
 ### Patch Changes
