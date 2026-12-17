@@ -33,6 +33,8 @@ export const contract = router({
 
 `.input()` once, `.output()` optional (`unknown` if omitted), `.errors()` declares typed failures the handler throws and the client narrows on. Callers send the input schema's input type (a `.default()` field is optional, a `.transform()` takes its source type); the handler receives the parsed output type. Nest slices with `router({ planet: planetContract, star: starContract })`.
 
+`.meta(obj)` attaches data ts-pf does not interpret except its own keys (`docs`, `mcp`, `http`): it merges shallowly into what earlier `.meta()` calls set (a repeated key is replaced whole), and the stored object's top level is frozen. Server middleware, call interceptors, `HandlerPlugin.onProcedure`, `catalog()`, and `@ts-pf/mcp` all read that one object, so an app policy declared here (`.meta({ api: { scopes: ['locations:read'] } })`) can be enforced once at the root (`@ts-pf/server` "Policy from contract meta"). Builders are immutable: shared meta goes on a base builder (`const locations = procedure.meta({ ... })`, then `locations.input(...)`). Routers carry no meta.
+
 ## Expandable outputs
 
 When a read takes a list of fields to expand (`populate`, `expand`, `include`), `.expand()` makes the output type follow that list on every client: `createClient`, `createLocalClient`, `@ts-pf/swr`, `@ts-pf/mvc-kit`, `@ts-pf/astro`, and codegen output.

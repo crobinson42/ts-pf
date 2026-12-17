@@ -1,4 +1,5 @@
 import type { ErrorDef, InferErrorData } from '@ts-pf/contract'
+import type { ProcedureMeta } from './meta.js'
 
 declare const addedContext: unique symbol
 
@@ -45,6 +46,13 @@ export type MiddlewareFn<
   next: NextFn<TCtx, TInput, TOutput>
   errors: ErrorFactory
   path: string[]
+  /**
+   * The procedure's contract meta, the same object for every call. Set before
+   * the input check, so `.use()` can refuse a call from its policy without
+   * parsing input. Typed loosely: one middleware serves procedures with
+   * different meta, so read a key with your own type.
+   */
+  meta: ProcedureMeta
 }) => Promise<MiddlewareResult<TAdded, TOutput>>
 
 /** `TCtx` after a middleware's `next({ context: TAdded })`: added keys override. */

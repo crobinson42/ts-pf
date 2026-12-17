@@ -13,6 +13,7 @@ export default defineConfig({
       'examples/mcp/vitest.config.ts',
       'examples/message/vitest.config.ts',
       'examples/plugins/vitest.config.ts',
+      'examples/policy/vitest.config.ts',
       'examples/stream/vitest.config.ts',
     ],
   },

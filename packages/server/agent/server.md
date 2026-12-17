@@ -133,6 +133,52 @@ export const mapDomainErrors: MiddlewareFn = async ({ next }) => {
 
 A code the procedure does not declare is sent without the declared status (HTTP 400) and is not in the client type. `.errors(clientErrors)` on every procedure is simple but loses per-procedure client error types: a shared base map plus per-area spreads is a good middle ground, `.errors({ ...baseErrors, ...areaErrors })` (a second `.errors()` call replaces the map). Full recipe: `@ts-pf/server` README "A domain error catalog"; trade-off: [Evolving a contract](https://github.com/crobinson42/ts-pf/blob/main/docs/evolution.md#error-maps-shared-or-per-procedure).
 
+### Policy from contract meta
+
+Every middleware gets `meta` (`{ context, input, next, errors, path, meta }`): the procedure's contract meta, set before the input check, one frozen-top-level object per procedure (`ProcedureMeta` = `Readonly<Record<string, unknown>>`). Declare policy per procedure in the contract and enforce it once at the root; fail closed when a procedure declares none:
+
+```ts
+import { procedure, router } from '@ts-pf/contract'
+import { PFError } from '@ts-pf/protocol'
+import { createImplementer } from '@ts-pf/server'
+import { z } from 'zod'
+
+type ApiPolicy = { scopes: readonly string[] }
+
+const contract = router({
+  locations: {
+    list: procedure
+      .output(z.array(z.string()))
+      .meta({ api: { scopes: ['locations:read'] } }),
+    debug: procedure.output(z.string()), // no policy: always refused
+  },
+})
+
+const impl = createImplementer(contract).$context<{ scopes: string[] }>()
+
+const enforcePolicy = impl.middleware(async ({ context, meta, next }) => {
+  const policy = meta.api as ApiPolicy | undefined
+  // Fail closed: a procedure that declares no policy is not callable.
+  if (!policy) {
+    throw new PFError({ code: 'FORBIDDEN', message: 'No access policy', status: 403 })
+  }
+  if (!policy.scopes.every((scope) => context.scopes.includes(scope))) {
+    throw new PFError({ code: 'FORBIDDEN', message: 'Missing scope', status: 403 })
+  }
+  return next()
+})
+
+const authed = impl.use(enforcePolicy)
+export const app = authed.router({
+  locations: {
+    list: authed.locations.list.handler(() => ['HQ']),
+    debug: authed.locations.debug.handler(() => 'internal'),
+  },
+})
+```
+
+`FORBIDDEN` is an app code: give it `status: 403` (undeclared app codes default to 400 over HTTP; the middleware `errors` factory only builds codes the procedure declares). Typed meta is the app's: cast the key you own, or give the contract a helper (`const api = (p: ApiPolicy) => ({ api: p })`, then `.meta(api({ ... }))`) so a wrong shape fails where the contract is written. Shared policy goes on a base builder (`const locations = procedure.meta({ ... })`); `.meta()` merges shallowly, so a later `.meta({ api })` replaces the whole `api`. Call interceptors get the same object as `meta`, and `getProcedureMeta(procedure)` reads it from a `lookupProcedure` result. Runnable: `examples/policy`.
+
 ### Middleware and handler rules
 
 - `next()` at most once per `.use()` / `.useAfter()` call. Execution state (`input`, `context`) is shared: a second call re-runs inner middleware on already-parsed input with the context inner middleware added, and concurrent calls race. Retries / hedging are a `CallInterceptor` (its `next()` may run more than once; each gets a fresh execution).
@@ -143,7 +189,8 @@ A code the procedure does not declare is sent without the declared status (HTTP 
 - `createImplementer`, `createLocalClient`, `runProcedure`, `lookupProcedure`, `ProcedureValidation`
 - `validationError(issues)` — the `VALIDATION` `PFError` the input check throws (`Validation failed`, `data: { issues }`), for handlers that validate themselves
 - `ImplementedRouter<T, TCtx>`, `ImplementedProcedure<TContract, TCtx>`, `RouterImpl<T, TCtx>`
-- `MiddlewareFn<TCtx, TAdded, TInput, TOutput>`, `NextFn`, `MiddlewareResult`, `MergeContext`, `ErrorFactory`
+- `MiddlewareFn<TCtx, TAdded, TInput, TOutput>` (opts `{ context, input, next, errors, path, meta }`), `NextFn`, `MiddlewareResult`, `MergeContext`, `ErrorFactory`
+- `getProcedureMeta(procedure)`, `ProcedureMeta` — a procedure's contract meta (also `meta` on middleware and `CallInterceptor` opts)
 - `applyPlugins`, `CallPlugin`, `CallInterceptor`, `DedupePlugin`
 - `mapStreamErrors`
 - `onStart` / `onSuccess` / `onError` / `onFinish`
@@ -165,3 +212,5 @@ A code the procedure does not declare is sent without the declared status (HTTP 
 - Map domain errors with only a `catch` around `await next()` — it misses mid-stream throws; add `mapStreamErrors`.
 - Map domain errors in a call interceptor — it skips the declared `data` check.
 - Cast `context as AppCtx & { user: User }` at call sites — narrow with a checking helper.
+- Read meta through `procedure['~pf']` — use `meta` on middleware / interceptor opts or `getProcedureMeta`.
+- A `.use()` per procedure to apply its own policy — declare it in `.meta()` and enforce it in one root middleware.

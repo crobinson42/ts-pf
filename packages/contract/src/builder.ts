@@ -43,7 +43,10 @@ export class ContractBuilder<
     this['~pf'] = {
       type: 'procedure',
       errors: (def?.errors ?? {}) as TErrors,
-      meta: (def?.meta ?? {}) as TMeta,
+      // Frozen so middleware, interceptors, and plugins cannot replace a
+      // policy key at run time. `.meta()` always passes a fresh copy, so
+      // this never freezes an object the caller still owns.
+      meta: Object.freeze({ ...def?.meta }) as TMeta,
       ...(def?.input !== undefined ? { input: def.input } : {}),
       ...(def?.output !== undefined ? { output: def.output } : {}),
       ...(def?.expand !== undefined ? { expand: def.expand } : {}),

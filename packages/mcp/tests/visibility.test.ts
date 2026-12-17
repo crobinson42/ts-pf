@@ -81,6 +81,78 @@ describe('.visible() on flat tools', () => {
   })
 })
 
+describe('.visible() sees the tool and its procedure meta', () => {
+  // One predicate for many tools: destructive procedures need the admin scope.
+  const byMeta = (info: McpCallInfo) => {
+    const effect = (info.tool?.meta.mcp as { effect?: string } | undefined)
+      ?.effect
+    return effect !== 'destructive' || isAdmin(info)
+  }
+
+  it("gives all({ visible }) each tool's name, path, and frozen meta", async () => {
+    const seen: McpCallInfo['tool'][] = []
+    const tools = bindTools(
+      tk.$toolset({
+        tools: all(tk.admin, {
+          inject: tenant,
+          visible: (info) => {
+            seen.push(info.tool)
+            return byMeta(info)
+          },
+        }),
+      }),
+      { app, context: ctx },
+    )
+    expect(await names(tools, user)).toEqual(['admin_flags'])
+    expect(await names(tools, admin)).toEqual(['admin_purge', 'admin_flags'])
+    const purge = seen.find((tool) => tool?.name === 'admin_purge')
+    expect(purge).toEqual({
+      name: 'admin_purge',
+      path: 'admin.purge',
+      meta: contract.admin.purge['~pf'].meta,
+    })
+    expect(purge?.meta).toBe(contract.admin.purge['~pf'].meta)
+    expect(Object.isFrozen(purge)).toBe(true)
+    expect(Object.isFrozen(purge?.meta)).toBe(true)
+  })
+
+  it('filters host inner tools by meta, and the call sees the same tool info', async () => {
+    const onCall = vi.fn((info: McpCallInfo) => {
+      expect(info.tool?.path).toBe('admin.flags')
+      expect(info.tool?.meta).toBe(contract.admin.flags['~pf'].meta)
+      return ctx()
+    })
+    const tools = bindTools(
+      tk.$toolset({
+        hosts: {
+          admin: tk.$host({
+            description: 'Admin.',
+            tools: all(tk.admin, { inject: tenant, visible: byMeta }),
+          }),
+        },
+      }),
+      { app, context: onCall },
+    )
+    const dispatch = async (info: McpCallInfo) =>
+      (await tools.list(info)).find(
+        (d) => d.name === 'call_admin_operations_capability',
+      )?.inputSchema.properties
+    expect(await dispatch(user)).toMatchObject({
+      name: { enum: ['admin_flags'] },
+    })
+    expect(await dispatch(admin)).toMatchObject({
+      name: { enum: ['admin_purge', 'admin_flags'] },
+    })
+    const result = await tools.call(
+      'call_admin_operations_capability',
+      { name: 'admin_flags', input: { flag: 'on' } },
+      user,
+    )
+    expect(text(result)).toBe('true')
+    expect(onCall).toHaveBeenCalledOnce()
+  })
+})
+
 describe('.visible() inside a host', () => {
   const build = (hostVisible?: (info: McpCallInfo) => boolean) =>
     bindTools(

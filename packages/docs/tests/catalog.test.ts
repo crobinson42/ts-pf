@@ -270,4 +270,20 @@ describe('catalog', () => {
       kind: 'unavailable',
     })
   })
+
+  it('shows the effective meta of a procedure built from a base builder', () => {
+    const base = procedure.meta({
+      ...docs({ tags: ['locations'] }),
+      api: { rateTier: 'standard' },
+    })
+    const list = base
+      .meta(docs({ description: 'List locations', tags: ['locations'] }))
+      .meta({ api: { rateTier: 'standard', scopes: ['locations:read'] } })
+    const result = catalog(router({ locations: { list } }))
+    expect(result.procedures[0]?.meta).toEqual({
+      docs: { description: 'List locations', tags: ['locations'] },
+      api: { rateTier: 'standard', scopes: ['locations:read'] },
+    })
+    expect(result.procedures[0]?.meta).toEqual(list['~pf'].meta)
+  })
 })

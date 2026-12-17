@@ -94,6 +94,52 @@ const requireUser = impl.middleware(async ({ context, next }) => {
 const authed = impl.use(requireUser)
 ```
 
+### Policy in meta, enforced once
+
+Every middleware also gets `meta`: the procedure's contract meta, everything its `.meta()` calls set. It is there before the input check, the same object on every call, and its top level is frozen, so middleware cannot replace a policy key (nested values are yours: freeze shared policy constants). That lets each procedure declare its own policy in the contract and one root middleware enforce it, instead of a `.use()` per procedure:
+
+```ts
+import { procedure, router } from '@ts-pf/contract'
+import { PFError } from '@ts-pf/protocol'
+import { createImplementer } from '@ts-pf/server'
+import { z } from 'zod'
+
+type ApiPolicy = { scopes: readonly string[] }
+
+const contract = router({
+  locations: {
+    list: procedure
+      .output(z.array(z.string()))
+      .meta({ api: { scopes: ['locations:read'] } }),
+    debug: procedure.output(z.string()), // no policy: always refused
+  },
+})
+
+const impl = createImplementer(contract).$context<{ scopes: string[] }>()
+
+const enforcePolicy = impl.middleware(async ({ context, meta, next }) => {
+  const policy = meta.api as ApiPolicy | undefined
+  // Fail closed: a procedure that declares no policy is not callable.
+  if (!policy) {
+    throw new PFError({ code: 'FORBIDDEN', message: 'No access policy', status: 403 })
+  }
+  if (!policy.scopes.every((scope) => context.scopes.includes(scope))) {
+    throw new PFError({ code: 'FORBIDDEN', message: 'Missing scope', status: 403 })
+  }
+  return next()
+})
+
+const authed = impl.use(enforcePolicy)
+export const app = authed.router({
+  locations: {
+    list: authed.locations.list.handler(() => ['HQ']),
+    debug: authed.locations.debug.handler(() => 'internal'),
+  },
+})
+```
+
+`FORBIDDEN` is an app code, not a protocol one, so it carries `status: 403` (undeclared app codes default to HTTP 400). `meta` is typed `Readonly<Record<string, unknown>>` (`ProcedureMeta`), because one middleware serves procedures with different meta: read your key with your own type. ts-pf never interprets an app key. The same object reaches call interceptors (`meta`), `HandlerPlugin.onProcedure` (HTTP, before the body is read), `getProcedureMeta(procedure)`, and `@ts-pf/mcp` visibility predicates (`info.tool.meta`); `catalog()` lists a copy for review. Shared policy goes on a base builder (`const locations = procedure.meta({ ... })`, then `locations.input(...)`); `.meta()` merges shallowly, so a later `.meta({ api })` replaces the whole `api` value. [`examples/policy`](../examples/policy) is the runnable form.
+
 ## Links and adapters: every wire is an adapter
 
 `@ts-pf/server` and `@ts-pf/client` know nothing about HTTP. The server port is `runProcedure(proc, input, context)`; the client port is `Link.call(path, input, signal)`. Everything that moves bytes is an adapter around one of those two functions:
@@ -117,8 +163,8 @@ There are three places to hook a call, and they see different things:
 
 | Hook | Package | Sees | Runs where |
 |---|---|---|---|
-| `HandlerPlugin` (`CORSPlugin`, `RequestLimitPlugin`, header plugins) | `@ts-pf/server-http` | HTTP `Request` / `Response`, context | `FetchHandler` only (`plugins`) |
-| `CallInterceptor` / `CallPlugin` (`onStart`, `DedupePlugin`, `RetryPlugin`, `CachePlugin`) | `@ts-pf/server` and `@ts-pf/client` | `path`, `input`, result; on the server also `context` and `procedure` | Around `runProcedure` (server: `FetchHandler` / message handlers / `createLocalClient` `{ interceptors }`) or around `Link.call` (client: `createClient(link, { plugins, interceptors })`) |
+| `HandlerPlugin` (`CORSPlugin`, `RequestLimitPlugin`, header plugins) | `@ts-pf/server-http` | HTTP `Request` / `Response`, context; `onProcedure` also the procedure's path and meta, before the body is read | `FetchHandler` only (`plugins`) |
+| `CallInterceptor` / `CallPlugin` (`onStart`, `DedupePlugin`, `RetryPlugin`, `CachePlugin`) | `@ts-pf/server` and `@ts-pf/client` | `path`, `input`, result; on the server also `context`, `procedure`, and `meta` | Around `runProcedure` (server: `FetchHandler` / message handlers / `createLocalClient` `{ interceptors }`) or around `Link.call` (client: `createClient(link, { plugins, interceptors })`) |
 | `FetchInterceptor` | `@ts-pf/client-http` | Raw `fetch` `Request` / `Response` / throws | `FetchLink` (`interceptors`) |
 
 The one-line rule: **if it needs a `Request` or `Response`, it is a `HandlerPlugin` (server) or a `FetchInterceptor` (client); if it needs the procedure path, input, or result, it is a call interceptor; if it changes what the handler receives as context, it is middleware.** Mapping domain errors to declared codes is middleware too (see [Errors](errors.md#mapping-domain-errors-to-declared-codes)): it must run before the declared-error check.

@@ -8,6 +8,7 @@ export {
   type ProcedureBuilder,
 } from './implement.js'
 export { mapStreamErrors } from './map-stream-errors.js'
+export { getProcedureMeta, type ProcedureMeta } from './meta.js'
 export type {
   ErrorFactory,
   MergeContext,

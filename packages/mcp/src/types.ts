@@ -1,4 +1,5 @@
 import type { JsonSchema } from '@ts-pf/docs'
+import type { ProcedureMeta } from '@ts-pf/server'
 import type { McpEffect } from './meta.js'
 
 /** What a caller brings to `McpTools.list` / `McpTools.call`. */
@@ -20,11 +21,22 @@ export type McpCallInfo = {
   /** `modern` = MCP 2026-07-28, `legacy` = the 2025 protocol. */
   era?: 'legacy' | 'modern'
   /**
-   * Set by `McpTools.call` before `context` runs: the tool being called (for a
-   * host call, the inner tool). Copy it into your own context type to trace it
-   * in interceptors.
+   * The tool this info is about: set by `McpTools.call` before `context` runs
+   * (for a host call, the inner tool), and on the info a tool's `.visible()`
+   * predicate gets, so one `all({ visible })` predicate can filter by each
+   * tool's procedure meta. Unset for a host's own `visible`. Copy it into
+   * your own context type to trace it in interceptors.
    */
-  tool?: { name: string; path: string }
+  tool?: McpToolInfo
+}
+
+/** The tool an `McpCallInfo` is about. Frozen; computed once per bound tool. */
+export type McpToolInfo = {
+  readonly name: string
+  /** Procedure path (`user.find`); `''` for a `$tool` composite. */
+  readonly path: string
+  /** The procedure's contract meta, the object middleware sees; `{}` for a composite. */
+  readonly meta: ProcedureMeta
 }
 
 export type McpToolAnnotations = {

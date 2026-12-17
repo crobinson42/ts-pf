@@ -61,7 +61,7 @@ Core (the default install): `contract`, `protocol`, `server`, `client`, `http`, 
 | Contract: `procedure` / `router`, schemas, typed errors | `@ts-pf/contract` |
 | Output that follows a `populate` / `expand` list in the input | `@ts-pf/contract` (`.expand()`) |
 | `PFError`, the wire envelope, `PROTOCOL.md` | `@ts-pf/protocol` |
-| Implement a contract: `createImplementer`, middleware, `createLocalClient` | `@ts-pf/server` |
+| Implement a contract: `createImplementer`, middleware (gets the procedure's contract `meta`, for root-level policy), `createLocalClient` | `@ts-pf/server` |
 | Call a contract: `createClient`, `asResult`, `RetryPlugin` / `CachePlugin` | `@ts-pf/client` |
 | HTTP server / client (`FetchHandler` / `FetchLink`) | `@ts-pf/server-http` + `@ts-pf/client-http` |
 | CDN-cacheable GET reads, public REST facade | userland on `@ts-pf/server-http` + `@ts-pf/client-http` (no extra package; see the "Cacheable reads and public REST" section of the `server-http` doc) |

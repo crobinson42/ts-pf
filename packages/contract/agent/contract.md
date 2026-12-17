@@ -45,6 +45,8 @@ export const get = procedure
 
 The plain type is the wide type minus the expanded one. A field that is only `undefined` when plain (an optional list such as `categories?: Link[]`) exists only when expanded. A non-literal `K[]` list gives the wide output. A hand-written contract type writes `Expansion<'populate', ['docs'], { authorId: User }>` (output **types**) as the 6th `ContractProcedure` parameter.
 
+`.meta(obj)` attaches data ts-pf does not interpret except its own keys (`docs`, `mcp`, `http`): it merges shallowly into what earlier `.meta()` calls set (a repeated key is replaced whole), and the stored object's top level is frozen. Server middleware, call interceptors, `HandlerPlugin.onProcedure`, `catalog()`, and `@ts-pf/mcp` all read that one object, so an app policy declared here (`.meta({ api: { scopes: ['locations:read'] } })`) can be enforced once at the root (`@ts-pf/server` "Policy from contract meta"). Builders are immutable: shared meta goes on a base builder (`const locations = procedure.meta({ ... })`, then `locations.input(...)`). Routers carry no meta.
+
 Nest slice routers: `router({ planet: planetContract, star: starContract })`. Pick a procedure into a smaller tree: `router({ list: users.list })`. No `mergeRouters`.
 
 ## API

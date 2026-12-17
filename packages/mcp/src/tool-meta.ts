@@ -1,10 +1,15 @@
 import { getDocs } from '@ts-pf/docs'
+import type { ProcedureMeta } from '@ts-pf/server'
 import { MCP_KEY, type McpEffect, type McpMeta } from './meta.js'
 import type { ToolSpec } from './tool.js'
 import type { McpToolAnnotations } from './types.js'
 
-function contractMeta(spec: ToolSpec): Record<string, unknown> {
-  return (spec.procedure?.['~pf'].meta ?? {}) as Record<string, unknown>
+/** The meta of a tool with no procedure (a composite, a host's own tools). */
+export const NO_META: ProcedureMeta = Object.freeze({})
+
+/** The procedure's contract meta (frozen by `procedure.meta()`); `{}` for a composite. */
+export function contractMeta(spec: ToolSpec): ProcedureMeta {
+  return (spec.procedure?.['~pf'].meta ?? NO_META) as ProcedureMeta
 }
 
 function mcpMeta(spec: ToolSpec): McpMeta | undefined {
