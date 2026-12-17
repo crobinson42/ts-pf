@@ -86,7 +86,7 @@ export async function callTool(
 ): Promise<McpToolResult> {
   const callInfo: McpCallInfo = {
     ...info,
-    tool: { name: tool.name, path: tool.spec.path },
+    tool: tool.info,
   }
   let context: unknown
   try {

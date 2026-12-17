@@ -509,7 +509,7 @@ oRPC is a dual RPC + OpenAPI platform with many adapters, serializers, and integ
 
 ## Examples
 
-Smoke-tested examples in [`examples/`](examples/): [`hello`](examples/hello) (Fetch; also runs as a server with `npm run dev`), [`codegen`](examples/codegen) (split-repo `emit` / `createClient<Contract>`), [`message`](examples/message) (MessagePort), [`stream`](examples/stream) (`StreamCodec`), [`plugins`](examples/plugins) (`CallPlugin` / `CallInterceptor`), [`mcp`](examples/mcp) (`@ts-pf/mcp` over the MCP SDK v2). Each exercises its client against its handler in-process; build first (`npm run build`), then see [`examples/README.md`](examples/README.md).
+Smoke-tested examples in [`examples/`](examples/): [`hello`](examples/hello) (Fetch; also runs as a server with `npm run dev`), [`codegen`](examples/codegen) (split-repo `emit` / `createClient<Contract>`), [`message`](examples/message) (MessagePort), [`stream`](examples/stream) (`StreamCodec`), [`plugins`](examples/plugins) (`CallPlugin` / `CallInterceptor`), [`policy`](examples/policy) (access policy from contract meta), [`mcp`](examples/mcp) (`@ts-pf/mcp` over the MCP SDK v2). Each exercises its client against its handler in-process; build first (`npm run build`), then see [`examples/README.md`](examples/README.md).
 
 ## Development
 

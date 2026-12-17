@@ -29,6 +29,7 @@ export type { Host, Toolset } from './toolset.js'
 export type {
   McpCallInfo,
   McpToolDefinition,
+  McpToolInfo,
   McpToolResult,
   McpTools,
 } from './types.js'

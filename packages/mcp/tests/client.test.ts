@@ -171,7 +171,9 @@ describe('bindTools({ client }) over HTTP', () => {
     expect(text(result)).toBe('No note 7. Ask for a note id first.')
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({ code: 'NOT_FOUND', data: { id: 7 } }),
-      expect.objectContaining({ tool: { name: 'note_get', path: 'note.get' } }),
+      expect.objectContaining({
+        tool: expect.objectContaining({ name: 'note_get', path: 'note.get' }),
+      }),
     )
   })
 

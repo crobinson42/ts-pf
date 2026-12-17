@@ -226,11 +226,11 @@ export const planetsMcp = tk.$toolset({
 export const tools = bindTools(planetsMcp, { app, context: () => ({ db }) })
 ```
 
-`.visible(predicate)` (also `all(node, { visible })`, `$tool({ visible })`, and `$host({ visible })` for a whole host) shows a tool only to callers for whom the predicate is true. It gets `McpCallInfo` (`authInfo`, `requestInfo`, `era`), never `context`, and may be async. A hidden tool is left out of that caller's `tools/list` and is not registered on their `McpServer` (a call is `-32602`); `tools.call()` answers `Unknown tool "x"`. Inside a host, discovery, the `get_*` description, the `call_*` name list and annotations follow what the caller may see, and a bucket with nothing visible is not listed. Hide a tool or step up into it with `.scopes()`, not both. The `tools/list` cache hint is always `cacheScope: 'private'`; keep `listTtlMs` low when visibility depends on scopes that can change.
+`.visible(predicate)` (also `all(node, { visible })`, `$tool({ visible })`, and `$host({ visible })` for a whole host) shows a tool only to callers for whom the predicate is true. It gets `McpCallInfo` (`authInfo`, `requestInfo`, `era`, and `tool`: `{ name, path, meta }` of the tool being decided, `meta` being its procedure's contract meta), never `context`, and may be async. One `all({ visible })` predicate can therefore filter by policy the contract declares, e.g. `(info) => hasScopes(info.authInfo, (info.tool?.meta.api as ApiPolicy | undefined)?.scopes)`; `$host({ visible })` gets no `tool`. A hidden tool is left out of that caller's `tools/list` and is not registered on their `McpServer` (a call is `-32602`); `tools.call()` answers `Unknown tool "x"`. Inside a host, discovery, the `get_*` description, the `call_*` name list and annotations follow what the caller may see, and a bucket with nothing visible is not listed. Hide a tool or step up into it with `.scopes()`, not both. The `tools/list` cache hint is always `cacheScope: 'private'`; keep `listTtlMs` low when visibility depends on scopes that can change.
 
 ## Calls, options, audit
 
-`tools.list(info)` and `tools.call(name, args, info)` work without MCP, in tests or an agent framework. `McpTools` is `{ list, call, scopesFor? }` (`scopesFor` is async). `McpCallInfo` is `{ authInfo?, requestInfo?, signal?, inputResponses?, era?, tool? }`; `tool` (`{ name, path }`) is set before `context` runs, so a project that wants tool-level tracing in interceptors copies it into its own context type.
+`tools.list(info)` and `tools.call(name, args, info)` work without MCP, in tests or an agent framework. `McpTools` is `{ list, call, scopesFor? }` (`scopesFor` is async). `McpCallInfo` is `{ authInfo?, requestInfo?, signal?, inputResponses?, era?, tool? }`; `tool` (`McpToolInfo`: `{ name, path, meta }`, frozen) is set before `context` runs, so a project that wants tool-level tracing in interceptors copies it into its own context type.
 
 Call pipeline options live on the executor: `bindTools(toolset, { app, context, interceptors?, onError?, maxResultChars?, search? })` or `bindTools(toolset, { client, context?, onError?, maxResultChars?, search? })` (`client` may be `(info) => client`; `context` is required when the toolkit's `$context<C>()` type has required keys). `createMcpFactory(app, …)` takes the same options except `search` (it builds no hosts), plus `name`, `version`, `instructions`, `listTtlMs` (the `tools/list` cache hint, default 0); `createMcpFactory(tools, …)` takes only those four. Unknown throws become `INTERNAL: Internal server error`. `onError(error, info)` receives every tool error (and failed host searches); without it, unknown throws and `INTERNAL` errors are logged with `console.error`, like `FetchHandler` (`isUnexpectedError` from `@ts-pf/protocol` is that filter, for a custom `onError`). Text results are cut at `maxResultChars` (default 25,000).
 
@@ -253,7 +253,7 @@ Checked against MCP Inspector 2.12 (CLI, HTTP and stdio, both protocol eras) and
 - `bm25Search`, `denseSearch`, `hybridSearch`, `Embed`, `EmbedOptions`, `DenseSearchOptions`, `SearchFactory`, `SearchIndex`, `SearchDocument`, `SearchContext`
 - `createMcpFactory`, `McpFactoryOptions`
 - `McpTools`
-- `McpCallInfo`
+- `McpCallInfo`, `McpToolInfo`
 - `McpToolDefinition`
 - `McpToolResult`
 - `MapperOptions` (the options argument of a tool `.map()` callback)

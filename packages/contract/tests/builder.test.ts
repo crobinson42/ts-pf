@@ -44,6 +44,17 @@ describe('procedure builder', () => {
     expect(procedure['~pf'].meta).toEqual({})
   })
 
+  it("freezes each procedure's meta, never the object passed to .meta()", () => {
+    const policy = { scopes: ['read'] }
+    const passed = { api: policy }
+    const proc = procedure.meta(passed).input(z.object({ id: z.number() }))
+    expect(Object.isFrozen(proc['~pf'].meta)).toBe(true)
+    expect(Object.isFrozen(procedure['~pf'].meta)).toBe(true)
+    expect(Object.isFrozen(passed)).toBe(false)
+    expect(Object.isFrozen(policy)).toBe(false)
+    expect(proc['~pf'].meta.api).toBe(policy)
+  })
+
   it('$meta<M>() declares the meta type and starts from an empty bag', () => {
     const proc = procedure
       .$meta<{ auth: boolean }>()

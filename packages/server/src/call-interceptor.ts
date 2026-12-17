@@ -1,3 +1,4 @@
+import type { ProcedureMeta } from './meta.js'
 import type { ImplementedProcedure } from './runtime.js'
 
 /**
@@ -11,6 +12,8 @@ import type { ImplementedProcedure } from './runtime.js'
 export type CallInterceptor = (ctx: {
   procedure: ImplementedProcedure
   path: string[]
+  /** The procedure's contract meta (`getProcedureMeta(procedure)`). */
+  meta: ProcedureMeta
   input: unknown
   context: unknown
   signal?: AbortSignal
@@ -48,6 +51,7 @@ export function runCallInterceptors(
   ctx: {
     procedure: ImplementedProcedure
     path: string[]
+    meta: ProcedureMeta
     input: unknown
     context: unknown
     signal?: AbortSignal
@@ -63,6 +67,7 @@ export function runCallInterceptors(
     const interceptorCtx: Parameters<CallInterceptor>[0] = {
       procedure: ctx.procedure,
       path: interceptorPath,
+      meta: ctx.meta,
       input: current.input,
       context: current.context,
       next: (opts) =>

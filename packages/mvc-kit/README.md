@@ -109,7 +109,7 @@ async submit(input: ApplyInput) {
 }
 ```
 
-The client does not validate `data`, the same as outputs. The ts-pf server validates it against the declared schema when the procedure (its handler or middleware) throws the error. A `PFError` thrown outside the procedure (in a server call interceptor, `HandlerPlugin.onRequest` / `onContext`, or the context function) is sent without that check.
+The client does not validate `data`, the same as outputs. The ts-pf server validates it against the declared schema when the procedure (its handler or middleware) throws the error. A `PFError` thrown outside the procedure (in a server call interceptor, `HandlerPlugin.onRequest` / `onProcedure` / `onContext`, or the context function) is sent without that check.
 
 `FormModel` knows only top-level fields, so an issue is keyed by the first segment of its path: `['address', 'city']` lands on `address`, and the first issue per field wins. When a nested object or array row has its own `FormModel`, pass `at` to keep only the issues under that path, keyed relative to it.
 

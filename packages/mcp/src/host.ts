@@ -10,7 +10,13 @@ import {
 } from './names.js'
 import { errorResult, successResult } from './result.js'
 import type { SearchFactory, SearchIndex } from './search.js'
-import { aliasesOf, descriptionOf, effectOf, tagsOf } from './tool-meta.js'
+import {
+  aliasesOf,
+  descriptionOf,
+  effectOf,
+  NO_META,
+  tagsOf,
+} from './tool-meta.js'
 import type { HostSpec } from './toolset.js'
 import type {
   McpCallInfo,
@@ -229,7 +235,10 @@ function bucketViews(b: Bucket, inner: readonly Inner[]): [ToolView, ToolView] {
       }
       if (parsed.query) {
         const kept = new Set(matches)
-        const where = { ...info, tool: { name: getName, path: '' } }
+        const where = {
+          ...info,
+          tool: { name: getName, path: '', meta: NO_META },
+        }
         const report = (error: unknown) => reportError(error, where, b.onError)
         let ranked: readonly string[]
         try {
@@ -315,7 +324,9 @@ function visibleInner(
     if (host.visible && !(await host.visible(info))) return undefined
     if (!filtered) return inner
     const shown = await Promise.all(
-      inner.map((t) => t.tool.spec.visible?.(info) ?? true),
+      inner.map(
+        (t) => t.tool.spec.visible?.({ ...info, tool: t.tool.info }) ?? true,
+      ),
     )
     const list = inner.filter((_, i) => shown[i])
     return list.length > 0 ? list : undefined

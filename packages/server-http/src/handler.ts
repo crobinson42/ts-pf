@@ -18,6 +18,8 @@ import {
 } from '@ts-pf/protocol'
 import {
   type CallInterceptor,
+  getProcedureMeta,
+  type ImplementedProcedure,
   type ImplementedRouter,
   lookupProcedure,
   type ProcedureValidation,
@@ -135,7 +137,7 @@ export class FetchHandler<TCtx = unknown> {
     }
 
     const state: CallState<TCtx> = { request, context: undefined }
-    // The plugin steps (0, 3, 7) are skipped outright, not awaited as
+    // The plugin steps (0, 1's onProcedure, 3, 7) are skipped outright, not awaited as
     // no-ops, when there are no plugins: that is the common unary path.
     const hasPlugins = this.plugins.length > 0
     try {
@@ -153,6 +155,14 @@ export class FetchHandler<TCtx = unknown> {
       const procedure = this.lookup(path)
       if (this.rejectsStreams && isStreamProcedure(procedure)) {
         throw streamCodecError()
+      }
+      //    last in step 1, HandlerPlugin.onProcedure: refuse from the
+      //    procedure's meta, still before the body and the context factory
+      const refused = hasPlugins
+        ? await this.applyOnProcedure(state, path, procedure)
+        : undefined
+      if (refused !== undefined) {
+        return await this.respond(state, refused)
       }
       // 2. decode the body
       const decoded = await this.codec.decodeRequest(bodySource(state.request))
@@ -205,6 +215,26 @@ export class FetchHandler<TCtx = unknown> {
       })
     }
     return procedure
+  }
+
+  /** Step 1, last. The first `onProcedure` that returns a `Response` answers; later ones do not run. */
+  private async applyOnProcedure(
+    state: CallState<TCtx>,
+    path: readonly string[],
+    procedure: ImplementedProcedure,
+  ): Promise<Response | undefined> {
+    const meta = getProcedureMeta(procedure)
+    for (const plugin of this.plugins) {
+      const result = await plugin.onProcedure?.({
+        request: state.request,
+        path,
+        meta,
+      })
+      if (result instanceof Response) {
+        return result
+      }
+    }
+    return undefined
   }
 
   /** Step 3. Each `onContext` may replace the context (header bags). */

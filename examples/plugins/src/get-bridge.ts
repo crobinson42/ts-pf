@@ -1,6 +1,7 @@
 import { parseProcedurePath } from '@ts-pf/http'
 import { PFError } from '@ts-pf/protocol'
 import {
+  getProcedureMeta,
   type ImplementedProcedure,
   type ImplementedRouter,
   lookupProcedure,
@@ -97,7 +98,7 @@ function cacheControlFor(
 }
 
 function httpMeta(procedure: ImplementedProcedure | undefined) {
-  return (procedure?.['~pf'].contract['~pf'].meta as HttpMeta | undefined)?.http
+  return procedure ? (getProcedureMeta(procedure) as HttpMeta).http : undefined
 }
 
 /** `?input=` is JSON; re-serialize it so the query cannot add envelope keys. */

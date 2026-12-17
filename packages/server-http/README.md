@@ -42,11 +42,13 @@ const hideAdmin: HandlerPlugin = {
 new FetchHandler(app, { plugins: [hideAdmin] })
 ```
 
+`HandlerPlugin.onProcedure({ request, path, meta })` runs once the procedure is found (after the method, protocol, lookup, and stream-codec checks) and before the body is read or the context factory runs. `meta` is the procedure's contract meta, the same object middleware gets. Throw a `PFError` to refuse through the error path above, so ts-pf clients get an envelope they can switch on (an app code such as `RATE_LIMITED` needs its own `status: 429`). A returned `Response` is sent as is (later `onProcedure`s do not run; `onResponse` still does), with no envelope and no `x-ts-pf-protocol` header, so a `FetchLink` reads it as `INTERNAL` `Non-RPC response (HTTP <status>)`. It suits checks that depend on the procedure and must be cheap, such as a rate tier declared in meta: a refused request costs no body parse and no context lookup. It is HTTP-only and sees no `context`, so authorization that needs the caller stays in middleware ([`examples/policy`](https://github.com/crobinson42/ts-pf/tree/main/examples/policy)).
+
 A custom `HandlerPlugin` that returns a new request builds it with `new Request(request.url, { method, headers, signal, body, duplex: 'half' })` (cast the init as `RequestInit & { duplex: 'half' }` under DOM types), not `new Request(request, init)`, which throws on srvx's Node request. Always pass `signal: request.signal`. `FetchHandler` keeps each request you return, and the one it replaced, alive while a streamed response is; in Node, a collected request loses its abort. Don't return a bare `request.clone()` (Node can lose its abort anyway), and if a hook builds more than one request, build each from the original `request`: one you don't return is not kept.
 
 Do not import this package from `@ts-pf/client-http`.
 
 ## API
 
-- `FetchHandler`, `FetchHandlerOnError`, `HandleResult`, `HandlerPlugin`
+- `FetchHandler`, `FetchHandlerOnError`, `HandleResult`, `HandlerPlugin` (`onRequest`, `onProcedure`, `onContext`, `onResponse`, `onError`)
 - `CORSPlugin`, `RequestLimitPlugin`, `RequestHeadersPlugin`, `ResponseHeadersPlugin`

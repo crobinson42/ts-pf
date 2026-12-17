@@ -42,7 +42,9 @@ export type MapperOptions<T, Ctx> = {
 /**
  * Per-caller listing hint: `false` leaves the tool out of this caller's
  * `tools/list`, and a call to it answers like an unknown tool. A hint, not
- * security: procedure middleware still enforces access.
+ * security: procedure middleware still enforces access. `info.tool` names the
+ * tool being decided, with its procedure meta (unset for a host's own
+ * `visible`).
  */
 export type Visibility = (info: McpCallInfo) => MaybePromise<boolean>
 

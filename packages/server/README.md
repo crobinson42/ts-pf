@@ -267,6 +267,57 @@ export const app = impl.use(mapDomainErrors).router({
 - `MiddlewareFn` is a type-only import, so the middleware needs no implementer and fits `impl.use()` and a per-procedure `.use()` on any server. `domain-errors.ts` does not import `@ts-pf/server`; `map-domain-errors.ts` does (for `mapStreamErrors`), so a shared package that ships it lists `@ts-pf/server` as a peer dependency.
 - `.errors(clientErrors)` on every procedure is the simple choice, and it gives up per-procedure client error types. See [Error maps: shared or per procedure](https://github.com/crobinson42/ts-pf/blob/main/docs/evolution.md#error-maps-shared-or-per-procedure) for the trade-off and a base-set-plus-area pattern.
 
+## Policy from contract meta
+
+Every middleware gets `meta`, the procedure's contract meta (everything its `.meta()` calls set). It is set before the input check and is the same object on every call, with its top level frozen, so middleware cannot replace a policy key (nested values are yours: freeze shared policy constants). Declare policy per procedure in the contract and enforce it in one root middleware; fail closed when a procedure declares none, so a forgotten `.meta()` refuses calls instead of opening them:
+
+```ts
+import { procedure, router } from '@ts-pf/contract'
+import { PFError } from '@ts-pf/protocol'
+import { createImplementer } from '@ts-pf/server'
+import { z } from 'zod'
+
+type ApiPolicy = { scopes: readonly string[] }
+
+const contract = router({
+  locations: {
+    list: procedure
+      .output(z.array(z.string()))
+      .meta({ api: { scopes: ['locations:read'] } }),
+    debug: procedure.output(z.string()), // no policy: always refused
+  },
+})
+
+const impl = createImplementer(contract).$context<{ scopes: string[] }>()
+
+const enforcePolicy = impl.middleware(async ({ context, meta, next }) => {
+  const policy = meta.api as ApiPolicy | undefined
+  // Fail closed: a procedure that declares no policy is not callable.
+  if (!policy) {
+    throw new PFError({ code: 'FORBIDDEN', message: 'No access policy', status: 403 })
+  }
+  if (!policy.scopes.every((scope) => context.scopes.includes(scope))) {
+    throw new PFError({ code: 'FORBIDDEN', message: 'Missing scope', status: 403 })
+  }
+  return next()
+})
+
+const authed = impl.use(enforcePolicy)
+export const app = authed.router({
+  locations: {
+    list: authed.locations.list.handler(() => ['HQ']),
+    debug: authed.locations.debug.handler(() => 'internal'),
+  },
+})
+```
+
+- `meta` is `ProcedureMeta` (`Readonly<Record<string, unknown>>`): one middleware serves procedures with different meta, so it cannot be typed from one contract. Read your key with your own type. A helper in the contract (`const api = (policy: ApiPolicy) => ({ api: policy })`, used as `.meta(api({ ... }))`) checks the shape where the policy is written.
+- `FORBIDDEN` is not a protocol code, so give it `status: 403`; undeclared app codes otherwise default to HTTP 400. The middleware `errors` factory only builds codes the procedure declares.
+- Shared policy goes on a base builder: `const locations = procedure.meta({ ... })`, then `locations.input(...)`. `.meta()` merges shallowly, so a later `.meta({ api })` replaces the whole `api` value.
+- Server call interceptors get the same object as `meta`; `getProcedureMeta(procedure)` reads it from a `lookupProcedure` result. Over HTTP, `HandlerPlugin.onProcedure` sees it before the body is read (`@ts-pf/server-http`).
+
+Runnable: [`examples/policy`](https://github.com/crobinson42/ts-pf/tree/main/examples/policy).
+
 ## Middleware and handler notes
 
 - Call `next()` at most once in a `.use()` / `.useAfter()` middleware. One call keeps one input and context: a second `next()` runs the rest of the chain on the input the first run already parsed and the context inner middleware already added, and concurrent calls race. For retries or hedging, use a `CallInterceptor`; its `next()` may be called more than once, and each call gets a fresh execution.
@@ -276,7 +327,8 @@ export const app = impl.use(mapDomainErrors).router({
 
 - `createImplementer`, `createLocalClient`, `runProcedure`, `lookupProcedure`, `ProcedureValidation`
 - `validationError(issues)` — the `VALIDATION` `PFError` the input check throws, for handlers that validate themselves
-- `MiddlewareFn<TCtx, TAdded, TInput, TOutput>`, `NextFn`, `MiddlewareResult`, `MergeContext`, `ErrorFactory`
+- `MiddlewareFn<TCtx, TAdded, TInput, TOutput>` (opts `{ context, input, next, errors, path, meta }`), `NextFn`, `MiddlewareResult`, `MergeContext`, `ErrorFactory`
+- `getProcedureMeta(procedure)`, `ProcedureMeta`
 - `applyPlugins`, `CallPlugin`, `CallInterceptor`, `DedupePlugin`
 - `mapStreamErrors`
 - `onStart` / `onSuccess` / `onError` / `onFinish`

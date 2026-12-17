@@ -67,7 +67,9 @@ function flatEntry(
     name: tool.name,
     dynamic: visible !== undefined,
     resolve: async (info) =>
-      !visible || (await visible(info)) ? view : undefined,
+      !visible || (await visible({ ...info, tool: tool.info }))
+        ? view
+        : undefined,
     scopes: async () => scopes,
   }
 }

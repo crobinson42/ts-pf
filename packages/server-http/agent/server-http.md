@@ -58,7 +58,7 @@ new FetchHandler(app, {
 
 Errors thrown after a streamed response has started (`StreamCodec` / `SseCodec` output) are written in-band by the codec as `INTERNAL` items; they do not reach `onError` or the default log.
 
-`FetchHandler` checks the method, then the protocol version, then looks the procedure up, all before it reads the body. A non-POST is `405 METHOD_NOT_ALLOWED`. A request whose `x-ts-pf-protocol` header is present and not `1` (surrounding whitespace ignored) is `400 BAD_REQUEST` `Unsupported protocol version`; a missing header is accepted, so curl and non-ts-pf clients work as before. An unknown path under the prefix is `404 NOT_FOUND`. A procedure whose contract input or output is `stream()` on a codec that declares `streams: false` (the default `JsonCodec`, `MultipartCodec`) is `400 BAD_REQUEST` `Stream procedure requires a streaming codec` — use `StreamCodec` / `SseCodec`. In all four cases the body is never buffered or decoded, whatever it holds (invalid JSON, a multipart upload, an oversized stream). `RequestLimitPlugin`'s `Content-Length` check runs earlier, in `onRequest`, so a declared oversize body is still `413 PAYLOAD_TOO_LARGE` on any path and for any method; only its streamed-body cap is skipped on a 404 or a stream-codec 400 because nothing reads the stream. The context function runs after the body is decoded; to refuse a caller before the read (large uploads), check headers in `onRequest` and throw a `PFError` with a `status`.
+`FetchHandler` checks the method, then the protocol version, then looks the procedure up, all before it reads the body. A non-POST is `405 METHOD_NOT_ALLOWED`. A request whose `x-ts-pf-protocol` header is present and not `1` (surrounding whitespace ignored) is `400 BAD_REQUEST` `Unsupported protocol version`; a missing header is accepted, so curl and non-ts-pf clients work as before. An unknown path under the prefix is `404 NOT_FOUND`. A procedure whose contract input or output is `stream()` on a codec that declares `streams: false` (the default `JsonCodec`, `MultipartCodec`) is `400 BAD_REQUEST` `Stream procedure requires a streaming codec` — use `StreamCodec` / `SseCodec`. In all four cases the body is never buffered or decoded, whatever it holds (invalid JSON, a multipart upload, an oversized stream). `RequestLimitPlugin`'s `Content-Length` check runs earlier, in `onRequest`, so a declared oversize body is still `413 PAYLOAD_TOO_LARGE` on any path and for any method; only its streamed-body cap is skipped on a 404 or a stream-codec 400 because nothing reads the stream. The context function runs after the body is decoded; to refuse a caller before the read (large uploads), check headers in `onRequest` and throw a `PFError` with a `status`, or use `onProcedure` when the decision depends on the procedure.
 
 A `HandlerPlugin.onRequest` that throws a `PFError` is answered through the same error path (plugin `onError`, the `onError` option or default log, envelope + `x-ts-pf-protocol` + `httpStatus(error)`, `onResponse`); a non-`PFError` throw is `500 INTERNAL` (logged by default). It runs before the method check, protocol check, and lookup, on every request under the prefix, so the plugin's code wins for every method. There is no `filter` option — to keep a procedure off HTTP, throw `NOT_FOUND` for its path:
 
@@ -71,6 +71,30 @@ const hideAdmin: HandlerPlugin = {
   onRequest({ request }) {
     if (new URL(request.url).pathname.startsWith('/rpc/admin/')) {
       throw new PFError({ code: 'NOT_FOUND', message: 'Procedure not found' })
+    }
+    return undefined
+  },
+}
+```
+
+`HandlerPlugin.onProcedure({ request, path, meta })` runs after those four checks pass and before the body is read or the context function runs; `meta` is the procedure's contract meta (`ProcedureMeta`, the object middleware sees). Throw a `PFError` to refuse through the error path (an envelope a ts-pf client can switch on; an app code needs its own `status`). A returned `Response` short-circuits as is (later `onProcedure`s are skipped; `onResponse` still runs), with no envelope and no `x-ts-pf-protocol`, so a `FetchLink` reads it as `INTERNAL` `Non-RPC response (HTTP <status>)`: return one only for non-ts-pf callers. Use it to refuse from per-procedure policy (rate tier, a required API-key header) without paying for the decode or the context lookup. It is HTTP-only and has no `context`: authorization that needs the caller's identity stays in middleware, which every transport runs.
+
+```ts
+import { PFError } from '@ts-pf/protocol'
+import type { HandlerPlugin } from '@ts-pf/server-http'
+
+const calls = new Map<string, number>() // per process; use a shared store in production
+
+const strictTier: HandlerPlugin = {
+  name: 'strict-tier',
+  onProcedure({ request, path, meta }) {
+    const tier = (meta.api as { rateTier?: string } | undefined)?.rateTier
+    if (tier !== 'strict') return undefined
+    const key = `${request.headers.get('authorization')} ${path.join('/')}`
+    const count = (calls.get(key) ?? 0) + 1
+    calls.set(key, count)
+    if (count > 10) {
+      throw new PFError({ code: 'RATE_LIMITED', message: 'Too many requests', status: 429 })
     }
     return undefined
   },
@@ -129,7 +153,7 @@ export async function getPlanet(id: string): Promise<Response> {
 
 ## API
 
-- `FetchHandler`, `FetchHandlerOnError`, `HandleResult`, `HandlerPlugin`
+- `FetchHandler`, `FetchHandlerOnError`, `HandleResult`, `HandlerPlugin` (`onRequest` / `onProcedure` / `onContext` / `onResponse` / `onError`)
 - `CORSPlugin`, `RequestLimitPlugin`, `RequestHeadersPlugin`, `ResponseHeadersPlugin`
 
 ## Pair with
@@ -143,5 +167,6 @@ export async function getPlanet(id: string): Promise<Response> {
 - Serve REST, OpenAPI, or `catalog.json` from `FetchHandler`. REST routes are userland, beside it.
 - Bridge GET for a procedure with side effects, or mark per-user data `public`.
 - Port `HandlerPlugin` onto WS / stdio / MessagePort.
+- Enforce authorization only in `onProcedure` — it is HTTP-only; middleware is the boundary every transport runs.
 - Put per-file caps (`maxFiles` / `maxFileSize`) here — those are `MultipartCodec` options; the total body cap is `RequestLimitPlugin`.
 - Serve `stream()` procedures through the default `JsonCodec` — they answer `400 BAD_REQUEST`.

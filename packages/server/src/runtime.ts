@@ -11,6 +11,7 @@ import {
   runCallInterceptors,
 } from './call-interceptor.js'
 import { createErrorFactory, finalizeDeclaredError } from './error-factory.js'
+import type { ProcedureMeta } from './meta.js'
 import type { MiddlewareFn, NextFn } from './middleware.js'
 import { validationError } from './validation-error.js'
 
@@ -213,6 +214,7 @@ type ExecutionState = {
  */
 type Execution = {
   def: ImplementedProcedure['~pf']
+  meta: ProcedureMeta
   errors: ReturnType<typeof createErrorFactory>
   validateInput: boolean
   validateOutput: boolean
@@ -228,12 +230,14 @@ export async function runProcedure(
   options?: RunProcedureOptions,
 ): Promise<unknown> {
   const def = proc['~pf']
+  const meta = def.contract['~pf'].meta as ProcedureMeta
   const errors = createErrorFactory(def.contract['~pf'].errors)
   const validateInput = options?.validation?.input !== false
   const validateOutput = options?.validation?.output === true
   const execute = (state: ExecutionState): Promise<unknown> =>
     runExecution({
       def,
+      meta,
       errors,
       validateInput,
       validateOutput,
@@ -254,7 +258,7 @@ export async function runProcedure(
   }
   return runCallInterceptors(
     interceptors,
-    { procedure: proc, path: def.path, ...initial },
+    { procedure: proc, path: def.path, meta, ...initial },
     execute,
   )
 }
@@ -287,6 +291,7 @@ async function runUse(run: Execution, index: number): Promise<unknown> {
     input: run.input,
     errors: run.errors,
     path: run.def.path,
+    meta: run.meta,
     // The added-context type on the result is phantom; the value is the output.
     next: (async (opts?: NextOptions) => {
       applyNext(run, opts)
@@ -305,6 +310,7 @@ async function runUseAfter(run: Execution, index: number): Promise<unknown> {
     input: run.input,
     errors: run.errors,
     path: run.def.path,
+    meta: run.meta,
     // The added-context type on the result is phantom; the value is the output.
     next: (async (opts?: NextOptions) => {
       applyNext(run, opts)

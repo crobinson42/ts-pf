@@ -260,7 +260,11 @@ describe('search option', () => {
     expect(onError).toHaveBeenCalledWith(
       failure,
       expect.objectContaining({
-        tool: { name: 'get_users_operations_capabilities', path: '' },
+        tool: {
+          name: 'get_users_operations_capabilities',
+          path: '',
+          meta: {},
+        },
       }),
     )
   })
