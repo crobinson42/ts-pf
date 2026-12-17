@@ -1,5 +1,12 @@
 # @ts-pf/message
 
+## 1.5.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/protocol@1.5.0
+
 ## 1.4.1
 
 ### Patch Changes
