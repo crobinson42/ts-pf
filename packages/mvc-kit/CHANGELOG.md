@@ -1,5 +1,13 @@
 # @ts-pf/mvc-kit
 
+## 1.5.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/contract@1.5.1
+  - @ts-pf/protocol@1.5.1
+
 ## 1.5.0
 
 ### Minor Changes
