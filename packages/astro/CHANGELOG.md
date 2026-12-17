@@ -1,5 +1,17 @@
 # @ts-pf/astro
 
+## 1.5.0
+
+### Patch Changes
+
+- Updated dependencies [[`8d4166b`](https://github.com/crobinson42/ts-pf/commit/8d4166babd442666f59ee3d74081ff1006251c62)]:
+  - @ts-pf/contract@1.5.0
+  - @ts-pf/server@1.5.0
+  - @ts-pf/server-http@1.5.0
+  - @ts-pf/client@1.5.0
+  - @ts-pf/client-http@1.5.0
+  - @ts-pf/protocol@1.5.0
+
 ## 1.4.1
 
 ### Patch Changes
