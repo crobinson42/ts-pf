@@ -27,7 +27,7 @@ Contract-first TypeScript RPC library (`@ts-pf/*`). oRPC-like DX is the bar; oRP
 @ts-pf/openapi  → docs
 @ts-pf/codegen  → docs
 @ts-pf/swr      → contract (peer swr)
-@ts-pf/mvc-kit  → contract + protocol (peer mvc-kit >=4.9.0 <5)
+@ts-pf/mvc-kit  → contract + protocol (peer mvc-kit >=4.9.0 <6)
 @ts-pf/astro/server → server-http + server + contract (type-only; peer astro >=7.0.0 <8)
 @ts-pf/astro        → client-http + client + contract (type-only; `.` / `./client`; peer astro >=7.0.0 <8)
 @ts-pf/mcp          → contract + docs + server + protocol (`./meta` no deps; `./sdk` peer @modelcontextprotocol/server >=2.3.0 <3)
@@ -41,7 +41,7 @@ Contract-first TypeScript RPC library (`@ts-pf/*`). oRPC-like DX is the bar; oRP
 - `@ts-pf/file` depends on `http` + `protocol`. `@ts-pf/stream` depends on `http` + `protocol` + `contract` (`stream()` schema). `@ts-pf/stream` also holds `SseCodec` (SSE output framing; `@ts-pf/sse` merged into it at 1.0). Both are opt-in; default handler/link stay JSON.
 - `@ts-pf/message` depends on `protocol` only. `@ts-pf/message-server` depends on `message` + `server` + `protocol` (never client, prod or dev). `@ts-pf/message-client` depends on `message` + `client` + `protocol` (never server in prod; one-way `message-server` **devDependency** for e2e).
 - `@ts-pf/docs` depends on `contract`, `protocol`, and `http` (header name, `joinProcedurePath` for href, `PROTOCOL_HTTP_STATUS` for `protocolErrors`). Not imported by core.
-- `@ts-pf/openapi` depends on `docs`. `@ts-pf/codegen` depends on `docs`. `@ts-pf/swr` depends on `contract` only (peer `swr`). `@ts-pf/mvc-kit` depends on `contract` and `protocol` (`isPFError`, `isAsyncIterable`; peer `mvc-kit >=4.9.0 <5`).
+- `@ts-pf/openapi` depends on `docs`. `@ts-pf/codegen` depends on `docs`. `@ts-pf/swr` depends on `contract` only (peer `swr`). `@ts-pf/mvc-kit` depends on `contract` and `protocol` (`isPFError`, `isAsyncIterable`; peer `mvc-kit >=4.9.0 <6`).
 - `@ts-pf/astro` `./server` depends on `server-http`, `server`, and `contract` (type-only, for `ContractClient`). `.` and `./client` depend on `client-http`, `client`, and `contract` (type-only). The server entry never imports the client entry. The client entry never imports the server entry. Peer `astro >=7.0.0 <8`. Root export is client-only.
 - `@ts-pf/mcp` depends on `contract`, `docs` (`toJsonSchema`, `getDocs`, `walkContract`), `server` (`runProcedure`, `lookupProcedure`, `createLocalClient`, `isImplementedProcedure`, `validationError`), and `protocol` (`toWireError`, `PFError`, `isPFError`, `isUnexpectedError`, `defined`); from `contract` it uses `validateSchema` and `isContractProcedure`. `./meta` imports nothing (contract files import only it). `./sdk` adds the optional peer `@modelcontextprotocol/server >=2.3.0 <3`. Never `client`, `client-http`, or `server-http` in prod (tests may, as **devDependencies**, to bind a `createClient` proxy over a `FetchLink` to a `FetchHandler`); never `message-*` or `@modelcontextprotocol/sdk` (v1). The `./sdk` floor is tested by the `mcp-sdk-floor` CI job; the mcp package and example dev ranges start at it (`^2.3.0`) so one hoisted SDK copy serves both.
 - Routers are nested objects, not a package.
