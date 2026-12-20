@@ -1,5 +1,17 @@
 # @ts-pf/mvc-kit
 
+## 1.6.0
+
+### Minor Changes
+
+- [#110](https://github.com/crobinson42/ts-pf/pull/110) [`3612e35`](https://github.com/crobinson42/ts-pf/commit/3612e35a14f7103779f11f0cb2d50c235d4eb0c6) Thanks [@crobinson42](https://github.com/crobinson42)! - Support mvc-kit 5: the peer range is now `>=4.9.0 <6`. The test suite, type-check and e2e Resource tests pass against mvc-kit 5.0.0; no API changed.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/contract@1.6.0
+  - @ts-pf/protocol@1.6.0
+
 ## 1.5.1
 
 ### Patch Changes
