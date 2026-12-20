@@ -1,6 +1,6 @@
 # @ts-pf/mvc-kit
 
-Opt-in mvc-kit helpers for a ts-pf **client**. You still write Resource methods. Requires **mvc-kit 4.9+** (`>=4.9.0 <5`).
+Opt-in mvc-kit helpers for a ts-pf **client**. You still write Resource methods. Requires **mvc-kit 4.9+** (`>=4.9.0 <6`; the suite runs on 5.0).
 
 Install: `npm i @ts-pf/mvc-kit`
 

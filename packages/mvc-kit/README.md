@@ -4,7 +4,7 @@ Opt-in [mvc-kit](https://www.npmjs.com/package/mvc-kit) helpers for a ts-pf **cl
 
 Agent docs: [`agent/mvc-kit.md`](agent/mvc-kit.md) (ships in the package: `node_modules/@ts-pf/mvc-kit/agent/mvc-kit.md`).
 
-This package does **not** wrap Resource, add React hooks, generate a Service, or fold into `@ts-pf/client`. Pass the client from `createClient<typeof contract>(link)` or `createClient<Contract>(link)` with a generated `Contract` from [`@ts-pf/codegen`](../codegen). Requires **mvc-kit 4.9+** (`>=4.9.0 <5`).
+This package does **not** wrap Resource, add React hooks, generate a Service, or fold into `@ts-pf/client`. Pass the client from `createClient<typeof contract>(link)` or `createClient<Contract>(link)` with a generated `Contract` from [`@ts-pf/codegen`](../codegen). Requires **mvc-kit 4.9+** (`>=4.9.0 <6`; the suite runs on 5.0).
 
 ## Setup
 
