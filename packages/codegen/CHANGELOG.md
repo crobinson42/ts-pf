@@ -1,5 +1,12 @@
 # @ts-pf/codegen
 
+## 1.8.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/docs@1.8.0
+
 ## 1.7.0
 
 ### Patch Changes

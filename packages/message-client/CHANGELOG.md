@@ -1,5 +1,14 @@
 # @ts-pf/message-client
 
+## 1.8.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/client@1.8.0
+  - @ts-pf/message@1.8.0
+  - @ts-pf/protocol@1.8.0
+
 ## 1.7.0
 
 ### Patch Changes

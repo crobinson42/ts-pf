@@ -1,5 +1,21 @@
 # @ts-pf/astro
 
+## 1.8.0
+
+### Minor Changes
+
+- [#115](https://github.com/crobinson42/ts-pf/pull/115) [`5788ab9`](https://github.com/crobinson42/ts-pf/commit/5788ab9fc5f4b904c20b4380538c59714ea4549a) Thanks [@crobinson42](https://github.com/crobinson42)! - `FetchLink` takes an optional `baseUrl` (`string | URL`) so a relative `url` such as `'/rpc'` works under Node, SSR, and tests, where `new Request('/rpc/x')` throws `Failed to parse URL`. It is resolved once in the constructor; an absolute `url` ignores it, and a malformed `baseUrl` throws `TypeError` at construction. Without `baseUrl` a relative `url` behaves as before. `createAstroClient` accepts and forwards `baseUrl`.
+
+### Patch Changes
+
+- Updated dependencies [[`5788ab9`](https://github.com/crobinson42/ts-pf/commit/5788ab9fc5f4b904c20b4380538c59714ea4549a), [`1c841c9`](https://github.com/crobinson42/ts-pf/commit/1c841c9fd5d2be3459181f32c82669207878e64c)]:
+  - @ts-pf/client-http@1.8.0
+  - @ts-pf/server-http@1.8.0
+  - @ts-pf/contract@1.8.0
+  - @ts-pf/client@1.8.0
+  - @ts-pf/protocol@1.8.0
+  - @ts-pf/server@1.8.0
+
 ## 1.7.0
 
 ### Patch Changes
