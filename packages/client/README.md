@@ -34,7 +34,7 @@ if (!result.ok) {
 }
 ```
 
-`asResult` is optional DX; any HTTP client can read the same `{ ok: false, error: { code, message, data? } }` envelope and switch on `error.code`. Client-side input validation is off by default. A connection dropped after the request was sent is a local failure too, so `RetryPlugin` can re-send a write that already landed; pass `retry` to exclude non-idempotent procedures.
+`asResult` is optional DX; any HTTP client can read the same `{ ok: false, error: { code, message, data? } }` envelope and switch on `error.code`. Client-side input validation is off by default. A connection dropped after the request was sent is a local failure too, so `RetryPlugin` can re-send a write that already landed; pass `retry` to exclude non-idempotent procedures. `retry(error, attempt, { path, input })` is told which call failed, so "retry reads only" is a path check: `retry: (e, _n, { path }) => isRead(path) && isLocalFailure(e)`.
 
 ## Dedupe and cache are not read-only by default
 
