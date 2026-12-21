@@ -99,6 +99,47 @@ describe('RetryPlugin', () => {
     expect(calls).toBe(2)
   })
 
+  it('tells the retry predicate the call path and input', async () => {
+    const calls: string[] = []
+    const link: Link = {
+      call(path) {
+        calls.push(path.join('.'))
+        return Promise.reject(localFailure('Network error'))
+      },
+    }
+    const seen: unknown[] = []
+    const wrapped = intercept(link, {
+      plugins: [
+        new RetryPlugin({
+          retries: 2,
+          retry: (error, attempt, call) => {
+            seen.push([attempt, call])
+            return call.path[0] === 'planet' && isLocalFailure(error)
+          },
+        }),
+      ],
+    })
+    await expect(
+      wrapped.call(['planet', 'find'], { id: 1 }),
+    ).rejects.toBeDefined()
+    await expect(
+      wrapped.call(['planet', 'create'], { n: 1 }),
+    ).rejects.toBeDefined()
+    await expect(
+      wrapped.call(['user', 'delete'], { id: 2 }),
+    ).rejects.toBeDefined()
+    expect(calls).toEqual([
+      'planet.find',
+      'planet.find',
+      'planet.find',
+      'planet.create',
+      'planet.create',
+      'planet.create',
+      'user.delete',
+    ])
+    expect(seen[0]).toEqual([1, { path: ['planet', 'find'], input: { id: 1 } }])
+  })
+
   it('invokes delay with the attempt number', async () => {
     const attempts: number[] = []
     let calls = 0

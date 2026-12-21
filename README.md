@@ -379,7 +379,7 @@ Any HTTP client parses the same `{ ok: false, error: { code, message, data? } }`
 
 ### Retry, dedupe, cache
 
-`RetryPlugin`, `DedupePlugin`, and `CachePlugin` are `CallPlugin`s on `createClient(link, { plugins })`. `RetryPlugin` retries local failures (not aborts) up to 3 times by default. A connection dropped *after* the request was sent is a local failure too, so the default can re-send a write that already landed; pass `retry` to exclude non-idempotent procedures.
+`RetryPlugin`, `DedupePlugin`, and `CachePlugin` are `CallPlugin`s on `createClient(link, { plugins })`. `RetryPlugin` retries local failures (not aborts) up to 3 times by default. A connection dropped *after* the request was sent is a local failure too, so the default can re-send a write that already landed; pass `retry` to exclude non-idempotent procedures. `retry(error, attempt, { path, input })` is told which call failed, so "retry reads only" is a path check: `retry: (e, _n, { path }) => isRead(path) && isLocalFailure(e)`.
 
 `DedupePlugin` and `CachePlugin` are **not** read-only by default. Their default key is `JSON.stringify([path, input])` for every unary call, mutations included — two concurrent `planet.create({ name: 'x' })` calls would share one request and resolve to the same id. Pass `key` and return `undefined` for anything that is not a read. The same applies to the server `DedupePlugin` in `@ts-pf/server`. Runnable form: [`examples/plugins/src/read-key.ts`](examples/plugins/src/read-key.ts).
 

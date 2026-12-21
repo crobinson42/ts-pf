@@ -6,7 +6,15 @@ import type { CallPlugin } from './plugin.js'
 export type RetryPluginOptions = {
   retries?: number
   delay?: number | ((attempt: number, error: unknown) => number)
-  retry?: (error: unknown, attempt: number) => boolean
+  /**
+   * Whether to retry after `error`. Defaults to `isLocalFailure`. `call` names
+   * the procedure, so "retry reads only" is a path check.
+   */
+  retry?: (
+    error: unknown,
+    attempt: number,
+    call: { path: string[]; input: unknown },
+  ) => boolean
 }
 
 export class RetryPlugin implements CallPlugin {
@@ -14,7 +22,7 @@ export class RetryPlugin implements CallPlugin {
   readonly intercept: CallInterceptor
   private readonly retries: number
   private readonly delay: number | ((attempt: number, error: unknown) => number)
-  private readonly shouldRetry: (error: unknown, attempt: number) => boolean
+  private readonly shouldRetry: NonNullable<RetryPluginOptions['retry']>
 
   constructor(options: RetryPluginOptions = {}) {
     this.retries = options.retries ?? 3
@@ -41,7 +49,13 @@ export class RetryPlugin implements CallPlugin {
           throw error
         }
         attempt += 1
-        if (attempt > this.retries || !this.shouldRetry(error, attempt)) {
+        if (
+          attempt > this.retries ||
+          !this.shouldRetry(error, attempt, {
+            path: ctx.path,
+            input: ctx.input,
+          })
+        ) {
           throw error
         }
         const ms =
