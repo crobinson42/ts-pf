@@ -1,5 +1,15 @@
 # @ts-pf/stream
 
+## 1.8.0
+
+### Patch Changes
+
+- [#114](https://github.com/crobinson42/ts-pf/pull/114) [`1c841c9`](https://github.com/crobinson42/ts-pf/commit/1c841c9fd5d2be3459181f32c82669207878e64c) Thanks [@crobinson42](https://github.com/crobinson42)! - Document that a throw inside an `async function*` stream handler is an in-band failure on a 200 (a `PFError` keeps its code, other throws become `INTERNAL`, `status` is undefined), and that a refusal needing a real HTTP status belongs in an async handler that returns the stream. State plainly that the handler `signal` is `request.signal` and that a host which only cancels the response body calls `return()` without aborting it.
+- Updated dependencies [[`1c841c9`](https://github.com/crobinson42/ts-pf/commit/1c841c9fd5d2be3459181f32c82669207878e64c)]:
+  - @ts-pf/contract@1.8.0
+  - @ts-pf/http@1.8.0
+  - @ts-pf/protocol@1.8.0
+
 ## 1.7.0
 
 ### Patch Changes

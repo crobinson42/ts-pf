@@ -1,5 +1,13 @@
 # @ts-pf/mvc-kit
 
+## 1.8.0
+
+### Patch Changes
+
+- Updated dependencies [[`1c841c9`](https://github.com/crobinson42/ts-pf/commit/1c841c9fd5d2be3459181f32c82669207878e64c)]:
+  - @ts-pf/contract@1.8.0
+  - @ts-pf/protocol@1.8.0
+
 ## 1.7.0
 
 ### Patch Changes
