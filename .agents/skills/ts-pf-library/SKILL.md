@@ -106,7 +106,7 @@ packages/client/src/
   dedupe-plugin.ts    DedupePlugin (in-flight)
   cache-plugin.ts     CachePlugin (ttl required; success only)
 packages/client-http/src/
-  fetch-link.ts       FetchLink (binds fetch to globalThis; signal, duplex: 'half'; protocol-header rethrow; localFailure on network/abort)
+  fetch-link.ts       FetchLink (binds fetch to globalThis; relative url resolved against baseUrl once in the constructor; signal, duplex: 'half'; protocol-header rethrow; localFailure on network/abort)
   interceptors.ts     raw fetch throws, not mapped PFError; next(replacement) links the replacement to the request it replaced
   request-lifetime.ts keepRequestAlive (private copy of the server-http helper: response body → sent Request; only a ReadableStream body whose content type is not JSON)
 packages/file/src/
@@ -188,7 +188,7 @@ packages/mvc-kit/src/
   index.ts            bindClient, DisposeSignalHost, issuesToFieldErrors (keys by first path segment, `{ at }` for a nested FormModel), IssuesToFieldErrorsOptions, taskIssues (VALIDATION issues off a TaskState cause via protocol isPFError)
 packages/astro/src/
   server.ts           createAstroHandler, createAstroLocalClient, withBase (./server; context typed from the app's TCtx via NoInfer; createAstroHandler hands the context function to FetchHandler.handle, resolved at its step 3 inside the error path — never awaited before handle)
-  client.ts           createAstroClient<T = never> (./client; `{ '~error': ... }` result when T is omitted, like createClient)
+  client.ts           createAstroClient<T = never> (./client; forwards baseUrl; `{ '~error': ... }` result when T is omitted, like createClient)
   with-base.ts        withBase
   index.ts            re-exports client only
 packages/mcp/src/
@@ -400,7 +400,7 @@ New **published** packages: `version` `0.0.0`, `license: "MIT"`, a `LICENSE` cop
 - `OpenAPIHandler` / GET/PUT/path params emitted by `openapi()` (a userland GET bridge post-processes the document); serving the spec from `FetchHandler`; GET handling inside `FetchHandler` / `FetchLink` before the deferred revision 1.3
 - `createClientFromCatalog` in v1
 - A catch-all plugin manager; ClientContext bags. Keep interface `HandlerPlugin`; class names stay `CORSPlugin` / `RetryPlugin` / `DedupePlugin`, never oRPC `*HandlerPlugin`. `CallPlugin` ≠ `HandlerPlugin`; `FetchHandler.plugins` is HTTP-only.
-- Adding retry to FetchLink; using `isLocalFailure` inside Fetch interceptors
+- Adding retry, timeout, auth refresh, or logging options to FetchLink; using `isLocalFailure` inside Fetch interceptors
 - Exporting `runCallInterceptors` from `@ts-pf/client` or `@ts-pf/server`; exporting `FetchInterceptor` from `@ts-pf/client`; adding `close()` to `Link`; putting `path` on `next()` opts
 - Putting `status` / `cause` / `local` on `PFError.toJSON()` / the wire envelope
 - Widening `asResult` to `CallResult<T, E | PFError>`

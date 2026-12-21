@@ -132,3 +132,68 @@ describe(`conformance: http.json (revision ${httpConformance.revision})`, () => 
     })
   }
 })
+
+// http.json crosses the response header (absent / ours / another major) with
+// the body (decodes / does not) except the last pair: another major whose body
+// is no envelope. PROTOCOL.md step 1 decides by the header alone and the body
+// is never read, so it fails as a version mismatch, not as a non-RPC response.
+describe('conformance: version header before body', () => {
+  const base = httpConformance.cases.find(
+    (testCase) => testCase.id === 'http-version-mismatch',
+  )
+  if (base === undefined) {
+    throw new Error('http-version-mismatch is missing from http.json')
+  }
+
+  const gaps: Array<{
+    name: string
+    status: number
+    headers: Record<string, string>
+    body: string
+  }> = [
+    {
+      name: 'another major with an HTML body',
+      status: 502,
+      headers: { 'content-type': 'text/html', [PROTOCOL_HEADER]: '2' },
+      body: '<html><body><h1>502 Bad Gateway</h1></body></html>',
+    },
+    {
+      name: 'another major with malformed JSON',
+      status: 500,
+      headers: { 'content-type': 'application/json', [PROTOCOL_HEADER]: '2' },
+      body: '{"ok":false,',
+    },
+    {
+      name: 'an empty header value',
+      status: 200,
+      headers: { 'content-type': 'application/json', [PROTOCOL_HEADER]: '' },
+      body: '{"ok":true,"output":{"id":1,"name":"Earth"}}',
+    },
+    {
+      name: 'a padded other major',
+      status: 200,
+      headers: { 'content-type': 'application/json', [PROTOCOL_HEADER]: ' 2 ' },
+      body: '{"ok":true,"output":{"id":1,"name":"Earth"}}',
+    },
+  ]
+
+  for (const gap of gaps) {
+    it(`fails as a version mismatch without reading the body: ${gap.name}`, async () => {
+      const { response, outcome } = await replay({
+        ...base,
+        response: {
+          status: gap.status,
+          headers: gap.headers,
+          body: gap.body,
+        },
+      })
+      const error = failure(outcome)
+      expect(isLocalFailure(error)).toBe(false)
+      expect(error.code).toBe('INTERNAL')
+      expect(error.message).toBe(
+        `Unsupported protocol version (${PROTOCOL_HEADER}: ${response.headers.get(PROTOCOL_HEADER)})`,
+      )
+      expect(response.bodyUsed).toBe(false)
+    })
+  }
+})

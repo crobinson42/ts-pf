@@ -29,13 +29,20 @@ export class FetchLink implements Link {
   private readonly codec: RpcCodec
 
   constructor(opts: {
+    /** Absolute, or relative (`/rpc`) with a `baseUrl` outside a browser. */
     url: string
+    /**
+     * Resolves a relative `url` once, here, where Node (SSR, tests) has no
+     * page to resolve it against. Ignored when `url` is absolute. A malformed
+     * `baseUrl` throws `TypeError`.
+     */
+    baseUrl?: string | URL
     headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>)
     fetch?: typeof fetch
     interceptors?: FetchInterceptor[]
     codec?: RpcCodec
   }) {
-    this.url = opts.url
+    this.url = resolveUrl(opts.url, opts.baseUrl)
     this.headers = opts.headers
     this.fetchFn = (opts.fetch ?? globalThis.fetch).bind(globalThis)
     this.interceptors = opts.interceptors ?? []
@@ -157,6 +164,16 @@ export class FetchLink implements Link {
     }
     return response
   }
+}
+
+/** Has a scheme (`https:`): a relative `url` is the only one a base applies to. */
+const ABSOLUTE_URL = /^[a-z][a-z\d+.-]*:/i
+
+function resolveUrl(url: string, baseUrl: string | URL | undefined): string {
+  if (baseUrl === undefined || ABSOLUTE_URL.test(url)) {
+    return url
+  }
+  return new URL(url, baseUrl).href
 }
 
 function joinUrl(base: string, segments: string[]): string {
