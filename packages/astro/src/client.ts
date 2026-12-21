@@ -11,6 +11,7 @@ type FetchLinkOptions = ConstructorParameters<typeof FetchLink>[0]
 
 type AstroClientOptions = {
   prefix: string
+  baseUrl?: NonNullable<FetchLinkOptions['baseUrl']>
   headers?: NonNullable<FetchLinkOptions['headers']>
   fetch?: NonNullable<FetchLinkOptions['fetch']>
   codec?: NonNullable<FetchLinkOptions['codec']>
@@ -39,13 +40,19 @@ export function createAstroClient(opts: AstroClientOptions): unknown {
 
 function fetchLinkOptions(opts: {
   prefix: string
+  baseUrl?: NonNullable<FetchLinkOptions['baseUrl']>
   headers?: NonNullable<FetchLinkOptions['headers']>
   fetch?: NonNullable<FetchLinkOptions['fetch']>
   codec?: NonNullable<FetchLinkOptions['codec']>
 }): FetchLinkOptions {
   return {
     url: opts.prefix,
-    ...defined({ headers: opts.headers, fetch: opts.fetch, codec: opts.codec }),
+    ...defined({
+      baseUrl: opts.baseUrl,
+      headers: opts.headers,
+      fetch: opts.fetch,
+      codec: opts.codec,
+    }),
   }
 }
 

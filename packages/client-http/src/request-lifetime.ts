@@ -1,3 +1,6 @@
+// Workaround for a Node (undici) gap. Remove when undici keeps the
+// signal-following controller alive for as long as the signal is.
+// DECISIONS.md: "Requests live as long as the response body".
 /**
  * Requests kept alive for as long as their key is. In Node (undici) only a
  * `Request` holds the controller behind its `signal`; the signal it follows

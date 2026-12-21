@@ -49,6 +49,15 @@ export const client = createAstroClient<typeof contract>({
 })
 ```
 
+A relative `prefix` (a `withBase` result built from `import.meta.env.BASE_URL` is one) is resolved by the browser against the page. Outside a browser (SSR, tests, a Node script) there is no page: pass `baseUrl` (a string or `URL`, e.g. `Astro.url.origin`), which `createAstroClient` hands to `FetchLink`. Server-side pages should use `createAstroLocalClient` instead; `baseUrl` is for the cases that must go over HTTP. An absolute `prefix` ignores `baseUrl`.
+
+```ts no-check
+createAstroClient<typeof contract>({
+  prefix: withBase(import.meta.env.BASE_URL, '/rpc'),
+  baseUrl: 'http://localhost:4321',
+})
+```
+
 ## API
 
 - `createAstroHandler`

@@ -43,6 +43,15 @@ export const client = createAstroClient<typeof contract>({
 })
 ```
 
+A relative `prefix` (a `withBase` result built from `import.meta.env.BASE_URL` is one) needs `baseUrl` (string or `URL`) outside a browser (SSR, tests, Node): there is no page to resolve it against and `new Request('/rpc/x')` throws. `createAstroClient` forwards it to `FetchLink`; an absolute `prefix` ignores it. Pages should use `createAstroLocalClient` rather than an HTTP client with `baseUrl`.
+
+```ts no-check
+createAstroClient<typeof contract>({
+  prefix: withBase(import.meta.env.BASE_URL, '/rpc'),
+  baseUrl: 'http://localhost:4321',
+})
+```
+
 `@ts-pf/astro` (root) exports the same client helpers. `@ts-pf/swr` works on that client for React islands.
 
 Ban server-side and Node-only entry points in island code with a lint rule scoped to island and browser-script modules, not `.astro` files (their frontmatter runs on the server and may import them). Keep `<script>` logic in `src/scripts/**` modules so the rule covers it. Biome (adjust `includes` to your layout):

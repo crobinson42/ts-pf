@@ -26,6 +26,14 @@ const client = createClient<typeof contract>(
 
 To replace the request, pass `next()` a `new Request(request, { … })` built from the one you were given, which keeps its `signal`. `headers` in that init replaces every header, so start from `new Headers(request.headers)`: without the original `content-type`, stream input and file uploads fail. `new Request(request, …)` also uses up the body of `request` unless you pass a new `body`. To call `next()` more than once, build each attempt with `new Request(request.clone(), { signal: request.signal })`, and don't pass a bare `request.clone()`: in Node it can lose the caller's abort after a garbage collection.
 
+A relative `url` (`'/rpc'`) is resolved by the browser against the page. Node has no page (SSR, tests), and `new Request('/rpc/x')` throws `Failed to parse URL`. Pass `baseUrl` there:
+
+```ts no-check
+new FetchLink({ url: '/rpc', baseUrl: 'http://localhost:3000' })
+```
+
+`FetchLink` resolves `url` against `baseUrl` once, in the constructor, with `new URL(url, baseUrl)`: a root-relative `/rpc` keeps only the origin of `baseUrl`, so `'https://h/app/'` gives `https://h/rpc`, and a path-relative `rpc` gives `https://h/app/rpc` (against `'https://h/app'`, without the trailing slash, `rpc` gives `https://h/rpc`). An absolute `url` is left as it is and `baseUrl` is ignored. A malformed `baseUrl` throws `TypeError` at construction (when `url` is relative). Without `baseUrl` a relative `url` is untouched: it works in a browser and fails on the first call elsewhere. Interceptors still receive a `Request`, now with the absolute URL.
+
 To send headers with every call, use the `headers` option: an object, or a function (sync or async) that runs once each time `FetchLink` builds a request: again for each `RetryPlugin` attempt, but not for each `next()` in an interceptor. If it throws, the call rejects with that error as is: a `PFError` such as `UNAUTHORIZED` reaches `asResult`, and any other error is not wrapped in one. `FetchLink` sets `content-type` and `x-ts-pf-protocol` itself, so its values win over yours:
 
 ```ts no-check

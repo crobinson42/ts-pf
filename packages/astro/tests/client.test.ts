@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { procedure, router } from '@ts-pf/contract'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { createAstroClient } from '../src/client.js'
+import { createAstroClient, withBase } from '../src/client.js'
 
 const contract = router({
   planet: {
@@ -49,6 +49,30 @@ describe('createAstroClient', () => {
     expect(seen?.url).toBe(`${prefix}/planet/find`)
     expect(seen?.method).toBe('POST')
     expect(seen?.body).toEqual({ input: { id: 1 } })
+  })
+
+  it('resolves a relative withBase prefix against baseUrl', async () => {
+    let seenUrl: string | undefined
+    const fetchImpl: typeof fetch = async (input) => {
+      seenUrl = (input as Request).url
+      return new Response(
+        JSON.stringify({ ok: true, output: { id: 1, name: 'Earth' } }),
+        {
+          headers: {
+            'content-type': 'application/json',
+            'x-ts-pf-protocol': '1',
+          },
+        },
+      )
+    }
+
+    const client = createAstroClient<typeof contract>({
+      prefix: withBase('/app/', '/rpc'),
+      baseUrl: 'http://localhost:4321',
+      fetch: fetchImpl,
+    })
+    await client.planet.find({ id: 1 })
+    expect(seenUrl).toBe('http://localhost:4321/app/rpc/planet/find')
   })
 
   it('keeps client and server graphs split in dist', () => {

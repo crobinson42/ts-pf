@@ -28,6 +28,12 @@ Fetch interceptors see raw `Request` / `Response` / fetch throws, not mapped `PF
 
 Replace a request with `next(new Request(request, { … }))`, built from the one you were given, which keeps its `signal`. `headers` in that init replaces every header: start from `new Headers(request.headers)` (stream input and file uploads fail without the original `content-type`). `new Request(request, …)` uses up the body of `request` unless you pass a new `body`: to call `next()` more than once, build each attempt with `new Request(request.clone(), { signal: request.signal })`. Never a bare `request.clone()`: in Node it can lose the caller's abort after a GC.
 
+A relative `url` (`'/rpc'`) resolves against the page in a browser. In Node (SSR, tests) `new Request('/rpc/x')` throws `Failed to parse URL`: pass `baseUrl: string | URL`. `FetchLink` resolves it once in the constructor (`new URL(url, baseUrl).href`): `'/rpc'` against `'https://h/app/'` is `https://h/rpc`, `'rpc'` is `https://h/app/rpc`. An absolute `url` ignores `baseUrl`; a malformed `baseUrl` throws `TypeError` at construction (relative `url`). Without `baseUrl` a relative `url` is untouched (fails on the first call outside a browser).
+
+```ts no-check
+new FetchLink({ url: '/rpc', baseUrl: 'http://localhost:3000' })
+```
+
 Headers for every call go in the `headers` option: an object, or a function (sync or async) that runs once each time `FetchLink` builds a request: again for each `RetryPlugin` attempt, but not for each `next()` in an interceptor (a throw rejects the call with that error as is, not wrapped in a `PFError`). `FetchLink` sets `content-type` and `x-ts-pf-protocol` itself, and its values win:
 
 ```ts no-check
@@ -62,3 +68,4 @@ On a unary failure the rejected `PFError.status` is the HTTP response status (de
 - `isLocalFailure` inside Fetch interceptors.
 - Set `headers` in a custom `fetch` (`fetch(input, { ...init, headers })`). They replace every header on the request, including `content-type` and `x-ts-pf-protocol`: plain JSON calls can still work, but stream input and file uploads fail with `400` `Invalid JSON`. Use the `headers` option or an interceptor.
 - Set `signal` in a custom `fetch`: it replaces the caller's, so aborting the call no longer reaches the request.
+- Use a relative `url` in Node, SSR, or tests without `baseUrl`, or pass a URL string to `fetch` yourself.

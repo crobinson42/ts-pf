@@ -419,6 +419,109 @@ describe('createClient', () => {
   })
 })
 
+describe('baseUrl', () => {
+  const ok = () =>
+    new Response(JSON.stringify({ ok: true, output: [] }), {
+      headers: {
+        'content-type': 'application/json',
+        [PROTOCOL_HEADER]: PROTOCOL_VERSION,
+      },
+    })
+
+  async function urlSent(opts: {
+    url: string
+    baseUrl?: string | URL
+  }): Promise<string> {
+    let seen: string | undefined
+    const link = new FetchLink({
+      ...opts,
+      fetch: async (input) => {
+        seen = (input as Request).url
+        return ok()
+      },
+    })
+    await link.call(['planet', 'list'], undefined)
+    if (seen === undefined) {
+      throw new Error('fetch was not called')
+    }
+    return seen
+  }
+
+  it('resolves a relative url against baseUrl', async () => {
+    expect(
+      await urlSent({ url: '/rpc', baseUrl: 'http://localhost:3000' }),
+    ).toBe('http://localhost:3000/rpc/planet/list')
+  })
+
+  it('accepts a URL object as baseUrl', async () => {
+    expect(
+      await urlSent({ url: '/rpc', baseUrl: new URL('http://localhost:3000') }),
+    ).toBe('http://localhost:3000/rpc/planet/list')
+  })
+
+  it('ignores baseUrl when url is absolute', async () => {
+    expect(
+      await urlSent({
+        url: 'https://api.example.com/rpc',
+        baseUrl: 'http://localhost:3000',
+      }),
+    ).toBe('https://api.example.com/rpc/planet/list')
+  })
+
+  it('does not validate baseUrl when url is absolute', async () => {
+    expect(
+      await urlSent({ url: 'http://localhost/rpc', baseUrl: 'not a url' }),
+    ).toBe('http://localhost/rpc/planet/list')
+  })
+
+  it('resolves a root-relative url against the origin, not the base path', async () => {
+    expect(await urlSent({ url: '/rpc', baseUrl: 'https://h/app/' })).toBe(
+      'https://h/rpc/planet/list',
+    )
+  })
+
+  it('resolves a path-relative url against the base path', async () => {
+    expect(await urlSent({ url: 'rpc', baseUrl: 'https://h/app/' })).toBe(
+      'https://h/app/rpc/planet/list',
+    )
+  })
+
+  it('throws TypeError at construction for a malformed baseUrl', () => {
+    expect(() => new FetchLink({ url: '/rpc', baseUrl: 'not a url' })).toThrow(
+      TypeError,
+    )
+    expect(() => new FetchLink({ url: '/rpc', baseUrl: '/app' })).toThrow(
+      TypeError,
+    )
+  })
+
+  it('keeps a relative url unresolved without baseUrl', async () => {
+    const fetchSpy = vi.fn(async () => ok())
+    const link = new FetchLink({ url: '/rpc', fetch: fetchSpy })
+    await expect(link.call(['planet', 'list'], undefined)).rejects.toThrow(
+      TypeError,
+    )
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it('hands interceptors a Request with the absolute url', async () => {
+    let seen: string | undefined
+    const link = new FetchLink({
+      url: '/rpc',
+      baseUrl: 'http://localhost:3000',
+      fetch: async () => ok(),
+      interceptors: [
+        ({ request, next }) => {
+          seen = request.url
+          return next()
+        },
+      ],
+    })
+    await link.call(['planet', 'list'], undefined)
+    expect(seen).toBe('http://localhost:3000/rpc/planet/list')
+  })
+})
+
 describe('isLocalFailure', () => {
   it('is true only for PFError with local true', () => {
     expect(
