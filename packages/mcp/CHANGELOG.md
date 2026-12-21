@@ -1,5 +1,15 @@
 # @ts-pf/mcp
 
+## 1.7.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/contract@1.7.0
+  - @ts-pf/docs@1.7.0
+  - @ts-pf/protocol@1.7.0
+  - @ts-pf/server@1.7.0
+
 ## 1.6.0
 
 ### Patch Changes

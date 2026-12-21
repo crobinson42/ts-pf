@@ -1,5 +1,12 @@
 # @ts-pf/openapi
 
+## 1.7.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @ts-pf/docs@1.7.0
+
 ## 1.6.0
 
 ### Patch Changes
