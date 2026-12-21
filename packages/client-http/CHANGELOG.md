@@ -1,5 +1,14 @@
 # @ts-pf/client-http
 
+## 1.7.0
+
+### Patch Changes
+
+- Updated dependencies [[`b477d43`](https://github.com/crobinson42/ts-pf/commit/b477d433ee4f4abc6b31c632156100ee32d5b991)]:
+  - @ts-pf/client@1.7.0
+  - @ts-pf/http@1.7.0
+  - @ts-pf/protocol@1.7.0
+
 ## 1.6.0
 
 ### Patch Changes
