@@ -28,7 +28,7 @@ new FetchHandler(app, { codec, validation: { output: true } })
 
 A `stream()` procedure on a non-streaming codec (the default `JsonCodec`, `MultipartCodec`) is `400 BAD_REQUEST` `Stream procedure requires a streaming codec` before the handler runs.
 
-A throw inside an `async function*` handler is after the response is committed: over HTTP the client gets a `200` and the error arrives in-band as a failure item (`PFError` keeps its `code`, any other throw becomes `INTERNAL`; `status` is `undefined`). The server does not pull a first item before committing, so a refusal inside a generator is never an HTTP `403`. To refuse with a real status (auth, preconditions), check first in an async (non-generator) handler and return the stream; the throw then answers the normal JSON failure with its status and no stream:
+A throw inside an `async function*` handler is after the response is committed: over HTTP the client gets a `200` and the error arrives in-band as a failure item (`PFError` keeps its `code`, any other throw becomes `INTERNAL`; `status` is `undefined`). The server does not pull a first item before committing, so a refusal inside a generator is never an HTTP 4xx. To refuse with a real status (auth, preconditions), check first in an async (non-generator) handler and return the stream; the throw then answers the normal JSON failure with its status and no stream:
 
 ```ts no-check
 chat: impl.chat.handler(async ({ input, context }) => {
@@ -39,7 +39,7 @@ chat: impl.chat.handler(async ({ input, context }) => {
 }),
 ```
 
-Cleanup hangs off `signal`, not a generator's `finally`. A client cancel (or a message `cancel` before the handler resolved) calls the stream's `return()` once, but an async generator that was never pulled completes on `return()` without running its body, so its `finally` never runs, and a generator waiting on an `await` between yields does not see `return()` until its next `yield`. Over HTTP the handler's `signal` is `request.signal` (since 1.1.3); it fires on client disconnect when your host aborts the request:
+Cleanup hangs off `signal`, not a generator's `finally`. A client cancel (or a message `cancel` before the handler resolved) calls the stream's `return()` once, but an async generator that was never pulled completes on `return()` without running its body, so its `finally` never runs, and a generator waiting on an `await` between yields does not see `return()` until its next `yield`. Over HTTP the handler's `signal` is `request.signal`; it fires on client disconnect when your host aborts the request (reliable since 1.1.3):
 
 ```ts no-check
 chat: impl.chat.handler(async function* ({ signal }) {

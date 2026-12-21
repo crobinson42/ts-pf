@@ -50,6 +50,8 @@ procedure.output(stream(z.object({ token: z.string() })))
 
 `@ts-pf/sse` was merged into `@ts-pf/stream` at 1.0; do not install it.
 
+A throw inside an `async function*` handler is an in-band failure on a 200. To refuse a call with a real HTTP status, throw in an async handler that returns the stream (see `@ts-pf/stream`'s agent doc).
+
 ## Message — `@ts-pf/message-server` / `@ts-pf/message-client`
 
 ```ts
