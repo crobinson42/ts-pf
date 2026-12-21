@@ -28,7 +28,18 @@ new FetchHandler(app, { codec, validation: { output: true } })
 
 A `stream()` procedure on a non-streaming codec (the default `JsonCodec`, `MultipartCodec`) is `400 BAD_REQUEST` `Stream procedure requires a streaming codec` before the handler runs.
 
-Cleanup hangs off `signal`, not a generator's `finally`. A client cancel (or a message `cancel` before the handler resolved) calls the stream's `return()` once, but an async generator that was never pulled completes on `return()` without running its body, so its `finally` never runs, and a generator waiting on an `await` between yields does not see `return()` until its next `yield`. Over HTTP the handler's `signal` is `request.signal`, which fires on disconnect when your host aborts it:
+A throw inside an `async function*` handler is after the response is committed: over HTTP the client gets a `200` and the error arrives in-band as a failure item (`PFError` keeps its `code`, any other throw becomes `INTERNAL`; `status` is `undefined`). The server does not pull a first item before committing, so a refusal inside a generator is never an HTTP `403`. To refuse with a real status (auth, preconditions), check first in an async (non-generator) handler and return the stream; the throw then answers the normal JSON failure with its status and no stream:
+
+```ts no-check
+chat: impl.chat.handler(async ({ input, context }) => {
+  if (!context.user) {
+    throw new PFError({ code: 'UNAUTHORIZED', status: 401 }) // HTTP 401, no stream
+  }
+  return tokens(input.prompt) // an async generator: errors in it are in-band
+}),
+```
+
+Cleanup hangs off `signal`, not a generator's `finally`. A client cancel (or a message `cancel` before the handler resolved) calls the stream's `return()` once, but an async generator that was never pulled completes on `return()` without running its body, so its `finally` never runs, and a generator waiting on an `await` between yields does not see `return()` until its next `yield`. Over HTTP the handler's `signal` is `request.signal` (since 1.1.3); it fires on client disconnect when your host aborts the request:
 
 ```ts no-check
 chat: impl.chat.handler(async function* ({ signal }) {
@@ -38,7 +49,7 @@ chat: impl.chat.handler(async function* ({ signal }) {
 })
 ```
 
-A host that only cancels the response body calls `return()` without aborting `signal`, so if your host does that, return a hand-written iterator whose `return()` does the same cleanup. Guard it so it runs once.
+A host that only cancels the response body calls the stream's `return()` without aborting `signal`; if your host does that, return a hand-written iterator whose `return()` does the same cleanup. Guard it so it runs once.
 
 On the client, leaving the `for await` early (`break`, or a throw in the loop) cancels the response body, which ends the request. To stop a loop that is waiting for the next item, or to drop a stream you never read, abort the call's `signal`:
 
@@ -80,6 +91,7 @@ An `event: error` after the stream started rejects the iterator with a `PFError`
 ## Don't
 
 - Nested streams or File/Blob in items (`BAD_REQUEST`).
+- Throw a refusal (auth, preconditions) inside an `async function*` and expect a 4xx: it is a `200` with an in-band failure. Check in an async handler that returns the stream.
 - Rely on a generator's `finally` for cleanup (skipped if the stream is cancelled before the first pull, delayed while the generator waits on an `await`); close resources from `signal`.
 - Install `@ts-pf/sse` (merged here at 1.0; the old package is not updated).
 - EventSource clients, Last-Event-ID, EventPublisher.
