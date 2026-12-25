@@ -16,7 +16,7 @@
     "@ts-pf/message-client": "1.8.0",
     "@ts-pf/message-server": "1.8.0",
     "@ts-pf/server": "1.8.0",
-    "typebox": "^1.4.6",
+    "typebox": "^1.4.12",
     "zod": "^4.0.0"
   }
 }

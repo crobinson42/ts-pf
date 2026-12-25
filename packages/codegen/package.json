@@ -59,7 +59,7 @@
     "@ts-pf/contract": "^1.8.0",
     "@ts-pf/stream": "^1.8.0",
     "@types/node": "^22.15.0",
-    "typebox": "^1.4.6",
+    "typebox": "^1.4.12",
     "typescript": "^6.0.3",
     "zod": "^4.0.0"
   }
